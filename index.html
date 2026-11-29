@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KERO BAR · Recetario Técnico OSK Lima</title>
+  <style>
+    :root {
+      --bg-primary: #0d0f12;
+      --bg-secondary: #15191f;
+      --bg-card: #1b2028;
+      --bg-card-hover: #222832;
+      --accent-gold: #d4af37;
+      --accent-gold-soft: rgba(212, 175, 55, 0.14);
+      --accent-crimson: #c0392b;
+      --accent-teal: #2a9d8f;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --radius: 12px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, #161a22 0%, #0d0f12 100%);
+      border-bottom: 1px solid var(--border-gold);
+      padding: 1.75rem 1.5rem 1.35rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .kamon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--accent-gold);
+      background: var(--accent-gold-soft);
+      letter-spacing: 1px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .stats-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .stats-pill strong {
+      color: var(--accent-gold);
+    }
+
+    .reset-all-btn {
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--border-gold);
+      color: var(--accent-gold);
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: none;
+    }
+
+    .reset-all-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .reset-all-btn:hover {
+      background: var(--accent-gold);
+      color: #0d0f12;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 400px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.62rem 1rem 0.62rem 2.35rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      font-size: 0.92rem;
+      pointer-events: none;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .tab-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 0.48rem 0.82rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-gold);
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-gold);
+      color: #0d0f12;
+      border-color: var(--accent-gold);
+    }
+
+    /* Main Grid */
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(375px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* Card */
+    .recipe-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .recipe-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-gold);
+      background: var(--bg-card-hover);
+    }
+
+    .recipe-card.scaled {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.25), var(--shadow);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .cat-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.24rem 0.58rem;
+      border-radius: 6px;
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold);
+      border: 1px solid var(--border-gold);
+    }
+
+    .cat-badge.zero {
+      background: rgba(42, 157, 143, 0.15);
+      color: #52c4b6;
+      border-color: rgba(42, 157, 143, 0.4);
+    }
+
+    .cat-badge.out {
+      background: rgba(192, 57, 43, 0.18);
+      color: #f1948a;
+      border-color: rgba(192, 57, 43, 0.45);
+    }
+
+    .code-meta {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .recipe-title {
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.55rem;
+    }
+
+    .glassware-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+      border-left: 3px solid var(--accent-gold);
+    }
+
+    .glassware-box strong {
+      color: #e5e7eb;
+    }
+
+    /* Multiplier / Batch Scaler Bar */
+    .scaler-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: rgba(212, 175, 55, 0.07);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 8px;
+      padding: 0.5rem 0.7rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .scaler-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .scaler-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .scale-step-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-secondary);
+      color: var(--accent-gold);
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .scale-step-btn:hover {
+      background: var(--accent-gold);
+      color: #0d0f12;
+    }
+
+    .scale-input {
+      width: 54px;
+      height: 26px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-gold);
+      border-radius: 6px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-align: center;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scale-input:focus {
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.28);
+    }
+
+    /* Hide native number spin buttons for cleaner UI */
+    .scale-input::-webkit-outer-spin-button,
+    .scale-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .scale-input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    .preset-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-left: 0.2rem;
+    }
+
+    .preset-btn {
+      padding: 0.2rem 0.42rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      border-radius: 5px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-gold);
+      color: #fff;
+    }
+
+    .preset-btn.active {
+      background: var(--accent-gold);
+      color: #0d0f12;
+      border-color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    /* Ingredients Table */
+    .ing-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.1rem;
+      font-size: 0.85rem;
+    }
+
+    .ing-table th {
+      text-align: left;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .ing-table th.num,
+    .ing-table td.num {
+      text-align: right;
+    }
+
+    .ing-table td {
+      padding: 0.38rem 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+      color: #e5e7eb;
+    }
+
+    .ing-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rb-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--accent-gold);
+      padding: 0.05rem 0.35rem;
+      border-radius: 4px;
+      margin-left: 0.3rem;
+      vertical-align: middle;
+    }
+
+    .spec-note {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-dim);
+    }
+
+    .qty-val {
+      font-weight: 700;
+      color: var(--accent-gold);
+      font-variant-numeric: tabular-nums;
+      transition: color 0.15s;
+    }
+
+    .recipe-card.scaled .qty-val {
+      color: #52c4b6;
+    }
+
+    .alt-equiv {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .unit-val {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding-left: 0.35rem;
+      vertical-align: top;
+      padding-top: 0.42rem !important;
+    }
+
+    /* Preparation */
+    .prep-box {
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      padding: 0.85rem;
+      border: 1px solid var(--border-subtle);
+      margin-top: auto;
+    }
+
+    .prep-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-gold);
+      margin-bottom: 0.3rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .prep-text {
+      font-size: 0.84rem;
+      color: #d1d5db;
+      line-height: 1.5;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px dashed var(--border-subtle);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-dim);
+      font-size: 0.8rem;
+    }
+
+    @media print {
+      header {
+        position: static;
+        background: #fff;
+        color: #000;
+        border-bottom: 2px solid #000;
+      }
+      body {
+        background: #fff;
+        color: #000;
+      }
+      .controls, .scaler-bar, .reset-all-btn {
+        display: none !important;
+      }
+      .recipe-card {
+        break-inside: avoid;
+        background: #fff;
+        color: #000;
+        border: 1px solid #ccc;
+        box-shadow: none;
+      }
+      .recipe-title, .ing-table td, .prep-text {
+        color: #000;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .recipe-grid {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand-title">
+          <div class="kamon-badge">KERO</div>
+          <div>
+            <h1>Recetario Técnico de Barra</h1>
+            <div class="subtitle">OSK Lima · Nikkei Cocktail Program</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="reset-all-btn" id="resetAllBtn" title="Restablecer todas las tarjetas a 1 cóctel">
+            ↺ Restablecer cantidades (1x)
+          </button>
+          <div class="stats-pill" id="statsCounter">
+            Mostrando <strong>29</strong> de <strong>29</strong> recetas
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Buscar cóctel, insumo, batch o cristalería..." />
+        </div>
+
+        <div class="filter-tabs" id="filterTabs">
+          <button class="tab-btn active" data-cat="ALL">Todos (29)</button>
+          <button class="tab-btn" data-cat="KERO TOKUBETSU">Kero Tokubetsu (13)</button>
+          <button class="tab-btn" data-cat="KERO CLASSIC STYLE">Kero Classic Style (10)</button>
+          <button class="tab-btn" data-cat="KOTEN Ø - CLASSICS Ø">Koten Ø - Classics Ø (3)</button>
+          <button class="tab-btn" data-cat="ARUKORU NASHI - MOCKTAILS">Arukoru Nashi (2)</button>
+          <button class="tab-btn" data-cat="ØUT MENU">Øut Menu (1)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="recipe-grid" id="recipeGrid"></div>
+  </main>
+
+  <footer>
+    OSK Lima · Manual Operativo de Coctelería &amp; Producción de Barra · Actualizado 2026
+  </footer>
+
+  <script>
+    const RECIPES = [
+  {
+    "category": "KERO TOKUBETSU",
+    "code": "1",
+    "updated": "17/09/2026",
+    "name": "AKA SOUR",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Masu - Botija - Schott Zwiesel - Whisky Convention 300 ml",
+    "ingredients": [
+      {
+        "name": "Pisco Puro Quebranta (Viñas de Oro)",
+        "unit": "OZ",
+        "qty": "2.5",
+        "spec": ""
+      },
+      {
+        "name": "J. Cardamomo (RB)",
+        "unit": "OZ",
+        "qty": "0.75",
+        "spec": ""
+      },
+      {
+        "name": "Zumo de Limón (RB)",
+        "unit": "OZ",
+        "qty": "0.75",
+        "spec": ""
+      },
+      {
+        "name": "Claras de Huevo (RB)",
+        "unit": "OZ",
+        "qty": "0.75",
+        "spec": ""
+      },
+      {
+        "name": "Cold Draft Ice",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Hielo Aka (RB)",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      }
+    ],
+    "prep": "Añadir los ingredientes en una coctelera y ejecutar un dry shake. Enseguida agregar hielo a la coctelera y realizar un hardshake. Vertir el líquido colado dentro de una botija que esté apoyada en un masu. Acompañar con un old fashioned que tenga un cubo de aka ice y presentar."
+  },
+  {
+    "category": "KERO TOKUBETSU",
+    "code": "3",
+    "updated": "17/09/2026",
+    "name": "KARASU",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Cerámica Fósil - Altamira Ceramic",
+    "ingredients": [
+      {
+        "name": "Tequila Don Julio Kero (RB)",
+        "unit": "OZ",
+        "qty": "1.5",
+        "spec": ""
+      },
+      {
+        "name": "Sake Sho Chiku Bai",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Karasu Batch (RB)",
+        "unit": "OZ",
+        "qty": "2",
+        "spec": ""
+      },
+      {
+        "name": "Zumo de Limón (RB)",
+        "unit": "OZ",
+        "qty": "0.25",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Cold Draft Ice",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Furikake Nipón (RB)",
+        "unit": "GR",
+        "qty": "4",
+        "spec": ""
+      }
+    ],
+    "prep": "Agregar los insumos en una coctelera y agitar enérgicamente por 10 segundos, servirlo en doble colado sobre hielo nuevo en un vaso cerámica previamente con la media crusta del furikake nipón."
+  },
+  {
+    "category": "KERO TOKUBETSU",
+    "code": "4",
+    "updated": "17/09/2026",
+    "name": "KUMO DE LOS ANDES",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso de Piedras Minerales - Yordy Huamán",
+    "ingredients": [
+      {
+        "name": "Dego Inkas (RB)",
+        "unit": "OZ",
+        "qty": "2",
+        "spec": ""
+      },
+      {
+        "name": "Kumo Batch (RB)",
+        "unit": "OZ",
+        "qty": "2",
+        "spec": ""
+      },
+      {
+        "name": "Zumo de Limón (RB)",
+        "unit": "OZ",
+        "qty": "0.25",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Carambola Deco (RB)",
+        "unit": "UND",
+        "qty": "1",
+        "spec": "Decoración"
+      },
+      {
+        "name": "Espuma de Mar (RB)",
+        "unit": "GR",
+        "qty": "60",
+        "spec": ""
+      }
+    ],
+    "prep": "Añadir los ingredientes en una coctelera y agitar en hardshake corto, servir sobre hielo nuevo y culminar agregando espuma de mar y una carambola deco."
+  },
+  {
+    "category": "KERO TOKUBETSU",
+    "code": "5",
+    "updated": "17/09/2026",
+    "name": "KOI FIG",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Tumbler Punk - Riedel",
+    "ingredients": [
+      {
+        "name": "Single Amaro (RB)",
+        "unit": "OZ",
+        "qty": "2",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Luz LED",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Hoja de Bijao Circular (RB)",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Ice Cube Sellado x 5cm (RB)",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      }
+    ],
+    "prep": "En un mixing glass agregar el single amaro y refrescar por 10 segundos, luego servir sobre un hielo 5x5 y decorar."
+  },
+  {
+    "category": "KERO TOKUBETSU",
+    "code": "6",
+    "updated": "17/09/2026",
+    "name": "CHAKANA ONSEN",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso Cerámica Onsen Japo - Pájaro Loco",
+    "ingredients": [
+      {
+        "name": "Almond Zacapa 23 (RB)",
+        "unit": "OZ",
+        "qty": "2",
+        "spec": ""
+      },
+      {
+        "name": "Zumo de Limón (RB)",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Miso Butterscotch (RB)",
+        "unit": "OZ",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Hielo Seco",
+        "unit": "GR",
+        "qty": "5",
+        "spec": ""
+      },
+      {
+        "name": "Bitter de Cacao",
+        "unit": "GOTA",
+        "qty": "2",
+        "spec": ""
+      }
+    ],
+    "prep": "En una coctelera agregar todos los ingredientes y batir en hardshake corto, servir colando sobre hielo nuevo, en el shot añadir hielo seco y el bitter de cacao."
+  },
+  {
+    "category": "KERO TOKUBETSU",
+    "code": "13",
+    "updated": "17/09/2026",
+    "name": "KERO MARTINI",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Copa Coupe",
+    "ingredients": [
+      {
+        "name": "Batch Kero Martini",
+        "unit": "OZ",
+        "qty": "2.75",
+        "spec": ""
+      },
+      {
+        "name": "Aceite de Kyuri (RB)",
+        "unit": "DROP",
+        "qty": "3",
+        "spec": ""
+      }
+    ],
+    "prep": "En un mixing glass, integrar ingredientes, colocar hielo y refrescar aproximadamente 10 segundos, luego agregar gotas del aceite de kyuri cuando el cóctel ya esté servido en la copa."
+  },
+  {
+    "category": "KERO TOKUBETSU",
+    "code": "13",
+    "updated": "17/09/2026",
+    "name": "PACHAMACA",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso Cobre",
+    "ingredients": [
+      {
+        "name": "Batch Pachamaca (RB)",
+        "unit": "OZ",
+        "qty": "1.5",
+        "spec": ""
+      },
+      {
+        "name": "Cordial de Maca Tumbo (RB)",
+        "unit": "OZ",
+        "qty": "1.5",
+        "spec": ""
+      },
+      {
+        "name": "Zumo Limón Tahiti",
+        "unit": "OZ",
+        "qty": "0.25",
+        "spec": ""
+      },
+      {
+        "name": "Jarabe Simple (RB)",
+        "unit": "OZ",
+        "qty": "0.25",
+        "spec": ""
+      },
+      {
+        "name": "Ralladura de Limón Congelado",
+        "unit": "GR",
+        "qty": "1",
+        "spec": "3 pasadas"
+      },
+      {
+        "name": "Hielo Pillé",
+        "unit": "GR",
+        "qty": "20",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      }
+    ],
+    "prep": "Batir en una coctelera todos los ingredientes y decorar con hielo pillé y ralladura de limón."
+  },
+  {
+    "category": "KERO TOKUBETSU",
+    "code": "19",
+    "updated": "17/09/2026",
+    "name": "PORNSTAR MARTINI",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Coupe",
+    "ingredients": [
+      {
+        "name": "Batch Pornstar Martini",
+        "unit": "OZ",
+        "qty": "1.75",
+        "spec": ""
+      },
+      {
+        "name": "Zumo de Maracuyá",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Miel de Cardamomo (RB)",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Clara de Huevo",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Duetto Spritz",
+        "unit": "OZ",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Hielo Koldraft",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      }
+    ],
+    "prep": "En una coctelera agregar los ingredientes y batir, servir en doble colado sobre la copa indicada y terminar con espumante."
+  },
+  {
+    "category": "KERO TOKUBETSU",
+    "code": "13",
+    "updated": "17/09/2026",
+    "name": "RUBY PENICILLIN",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso Old Fashioned",
+    "ingredients": [
+      {
+        "name": "Batch JW Kero",
+        "unit": "OZ",
+        "qty": "2",
+        "spec": ""
+      },
+      {
+        "name": "Zumo de Limón Tahiti (RB)",
+        "unit": "OZ",
+        "qty": "0.75",
+        "spec": ""
+      },
+      {
+        "name": "Jarabe Smoked Kion Syrup (RB Nueva)",
+        "unit": "OZ",
+        "qty": "0.75",
+        "spec": ""
+      },
+      {
+        "name": "Solución Salino (RB)",
+        "unit": "DASH",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Perfume de Lapsang (En desarrollo)",
+        "unit": "OZ",
+        "qty": "0.0625",
+        "spec": ""
+      }
+    ],
+    "prep": "En una coctelera, integrar los ingredientes y luego batir vigorosamente aproximadamente 10 segundos, luego doble colar."
+  },
+  {
+    "category": "KERO TOKUBETSU",
+    "code": "13",
+    "updated": "17/09/2026",
+    "name": "MATCHA 75",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso Old Fashioned / Copa Flauta",
+    "ingredients": [
+      {
+        "name": "Vodka Beluga",
+        "unit": "OZ",
+        "qty": "1.75",
+        "spec": ""
+      },
+      {
+        "name": "Jarabe de Cardamomo",
+        "unit": "OZ",
+        "qty": "0.75",
+        "spec": ""
+      },
+      {
+        "name": "Zumo Limón Tahiti",
+        "unit": "OZ",
+        "qty": "0.50",
+        "spec": ""
+      },
+      {
+        "name": "Matcha Ceremonial",
+        "unit": "GR",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Cinzano Pro Spritz",
+        "unit": "OZ",
+        "qty": "2",
+        "spec": ""
+      }
+    ],
+    "prep": "Batir en una coctelera y luego servir colando en una copa flauta y completar con prosecco."
+  },
+  {
+    "category": "KERO TOKUBETSU",
+    "code": "13",
+    "updated": "17/09/2026",
+    "name": "IZANAMI CAFE",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso Old Fashioned",
+    "ingredients": [
+      {
+        "name": "Batch Izanami",
+        "unit": "OZ",
+        "qty": "1.5",
+        "spec": ""
+      },
+      {
+        "name": "Café",
+        "unit": "GR",
+        "qty": "12.00",
+        "spec": "Espresso simple"
+      },
+      {
+        "name": "Miso Butter Scotch",
+        "unit": "OZ",
+        "qty": "1.00",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "90",
+        "spec": ""
+      },
+      {
+        "name": "Granos Dorados",
+        "unit": "GR",
+        "qty": "5",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      }
+    ],
+    "prep": "Agregar los ingredientes en una coctelera y batir por 14 segundos, doble colar sobre hielo nuevo y decorar con los granos de café."
+  },
+  {
+    "category": "KERO TOKUBETSU",
+    "code": "10",
+    "updated": "17/09/2026",
+    "name": "UISUKI SOUR",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Cheff & Sommelier - Cor Lima",
+    "ingredients": [
+      {
+        "name": "JW Black Label",
+        "unit": "OZ",
+        "qty": "1.5",
+        "spec": ""
+      },
+      {
+        "name": "Zumo de Maracuyá (RB)",
+        "unit": "OZ",
+        "qty": "0.75",
+        "spec": ""
+      },
+      {
+        "name": "Zumo Limón (RB)",
+        "unit": "OZ",
+        "qty": "0.25",
+        "spec": ""
+      },
+      {
+        "name": "Honey Syrup (RB)",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Clara de Huevo (RB)",
+        "unit": "OZ",
+        "qty": "0.75",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Ichigo Vermouth",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Furikake Ichigo Nori (RB)",
+        "unit": "GR",
+        "qty": "2",
+        "spec": ""
+      }
+    ],
+    "prep": "Batir los ingredientes en una coctelera y servir sobre un vaso con hielo previamente con el vermouth agregado. Decorar con furikake ichigo."
+  },
+  {
+    "category": "KERO TOKUBETSU",
+    "code": "19",
+    "updated": "17/09/2026",
+    "name": "KISEKI TAI",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Tumbler Punk Glass",
+    "ingredients": [
+      {
+        "name": "Batch Kiseki Tai",
+        "unit": "OZ",
+        "qty": "1.75",
+        "spec": ""
+      },
+      {
+        "name": "Jarabe de Edamame (RB)",
+        "unit": "OZ",
+        "qty": "1.5",
+        "spec": ""
+      },
+      {
+        "name": "Zumo Limón",
+        "unit": "GR",
+        "qty": "0.25",
+        "spec": ""
+      },
+      {
+        "name": "Limón Deshidratado",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Ralladura Edamame",
+        "unit": "GR",
+        "qty": "0.001",
+        "spec": ""
+      },
+      {
+        "name": "Hierbabuena",
+        "unit": "GR",
+        "qty": "5",
+        "spec": "Brote"
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      }
+    ],
+    "prep": "Agregar los ingredientes en una coctelera y hacer un hardshake, servir doble colando sobre hielo nuevo y decorar."
+  },
+  {
+    "category": "KERO CLASSIC STYLE",
+    "code": "7",
+    "updated": "17/09/2026",
+    "name": "APU NEGRONI",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Whisky Stage 364 - Schott Zwiesel",
+    "ingredients": [
+      {
+        "name": "Batch Apu Negroni",
+        "unit": "OZ",
+        "qty": "3",
+        "spec": ""
+      },
+      {
+        "name": "Orange Bitter",
+        "unit": "DASH",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Hielo 5x5",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      }
+    ],
+    "prep": "Servir directamente sobre un hielo 5x5 y decorar."
+  },
+  {
+    "category": "KERO CLASSIC STYLE",
+    "code": "13",
+    "updated": "17/09/2026",
+    "name": "COSMOPOLITAN",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Coupe",
+    "ingredients": [
+      {
+        "name": "Cîroc Orange (RB)",
+        "unit": "OZ",
+        "qty": "2",
+        "spec": ""
+      },
+      {
+        "name": "Jugo Cranberry",
+        "unit": "OZ",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Zumo de Limón (RB)",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "J. Simple (RB)",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Piel de Limón",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      }
+    ],
+    "prep": "Agregar los ingredientes en una coctelera y batir enérgicamente por 10 segundos, servir doble colando en una coupe y decorar."
+  },
+  {
+    "category": "KERO CLASSIC STYLE",
+    "code": "13",
+    "updated": "01/08/2024",
+    "name": "SAZERAC",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso Old Fashioned",
+    "ingredients": [
+      {
+        "name": "Sazerac Batch",
+        "unit": "OZ",
+        "qty": "2.5",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Stick de Bambú",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Luxardo Cherry",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      }
+    ],
+    "prep": "Agregar los ingredientes en un mixing glass y refrescar. Servir en el vaso indicado y decorar."
+  },
+  {
+    "category": "KERO CLASSIC STYLE",
+    "code": "15",
+    "updated": "17/09/2026",
+    "name": "VIEUX CARRÉ",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Old Fashioned",
+    "ingredients": [
+      {
+        "name": "Vieux Cuadrado (RB)",
+        "unit": "OZ",
+        "qty": "2.5",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Hielo 5x5",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Piel de Naranja Kero (RB)",
+        "unit": "UND",
+        "qty": "2",
+        "spec": ""
+      },
+      {
+        "name": "Stick de Bambú",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Luxardo Cherry",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      }
+    ],
+    "prep": "Técnica: Refrescado. Servir sobre hielo 5x5 y decorar con stick de bambú, piel de naranja Kero y cereza Luxardo."
+  },
+  {
+    "category": "KERO CLASSIC STYLE",
+    "code": "16",
+    "updated": "17/09/2026",
+    "name": "CADILLAC MARGARITA",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso Old Fashioned Labrado",
+    "ingredients": [
+      {
+        "name": "Grand Cadillac (RB)",
+        "unit": "OZ",
+        "qty": "2.75",
+        "spec": ""
+      },
+      {
+        "name": "Zumo de Limón (RB)",
+        "unit": "OZ",
+        "qty": "0.75",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Luz LED Amarilla",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Golden Salt (RB)",
+        "unit": "GR",
+        "qty": "2",
+        "spec": ""
+      }
+    ],
+    "prep": "Técnica: Batido. Servir en vaso Old Fashioned labrado con borde de Golden Salt y base iluminada con luz LED amarilla."
+  },
+  {
+    "category": "KERO CLASSIC STYLE",
+    "code": "17",
+    "updated": "17/09/2026",
+    "name": "QUEEN'S PARK SWIZZLE",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso Long Drink Ferrand",
+    "ingredients": [
+      {
+        "name": "Ron Abuelo 12 YO",
+        "unit": "OZ",
+        "qty": "2",
+        "spec": ""
+      },
+      {
+        "name": "Zumo de Limón (RB)",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Extracto de Menta (RB)",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "J. Simple (RB)",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Angostura Bitters",
+        "unit": "OZ",
+        "qty": "0.12",
+        "spec": "6 dash"
+      },
+      {
+        "name": "Hielo Cubo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Pillé Ice",
+        "unit": "GR",
+        "qty": "300",
+        "spec": ""
+      },
+      {
+        "name": "Hierbabuena (RB)",
+        "unit": "BROTE",
+        "qty": "2",
+        "spec": ""
+      }
+    ],
+    "prep": "Técnica: Batido. Servir en vaso Long Drink Ferrand con abundante pillé ice, coronar con Angostura Bitters y brotes de hierbabuena."
+  },
+  {
+    "category": "KERO CLASSIC STYLE",
+    "code": "17",
+    "updated": "17/09/2026",
+    "name": "CORPSE REVIVER #2",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Copa Praline 170",
+    "ingredients": [
+      {
+        "name": "Tanqueray Orange (RB)",
+        "unit": "OZ",
+        "qty": "2.25",
+        "spec": ""
+      },
+      {
+        "name": "Yuzu Lime (RB)",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Jarabe Simple",
+        "unit": "OZ",
+        "qty": "0.25",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Matacuy",
+        "unit": "OZ",
+        "qty": "0.1",
+        "spec": "Splash"
+      },
+      {
+        "name": "Piel de Limón Kero",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      }
+    ],
+    "prep": "Técnica: Batido. Perfumar copa Praline 170 con splash de Matacuy, doble colar y decorar con piel de limón Kero."
+  },
+  {
+    "category": "KERO CLASSIC STYLE",
+    "code": "19",
+    "updated": "17/09/2026",
+    "name": "PALOMA",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso Long Drink Ferrand",
+    "ingredients": [
+      {
+        "name": "Tequila Don Julio Blanco",
+        "unit": "OZ",
+        "qty": "1.5",
+        "spec": ""
+      },
+      {
+        "name": "Mr Perkins Pink",
+        "unit": "OZ",
+        "qty": "3",
+        "spec": ""
+      },
+      {
+        "name": "Cordial de Toronja Pimiento",
+        "unit": "OZ",
+        "qty": "1.5",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Furikake Citrus (RB)",
+        "unit": "GR",
+        "qty": "2",
+        "spec": ""
+      },
+      {
+        "name": "Gajo Toronja (RB)",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      }
+    ],
+    "prep": "En un vaso previamente decorado con el furikake citrus, agregar los ingredientes sobre hielo, integrar suavemente y decorar con gajo de toronja."
+  },
+  {
+    "category": "KERO CLASSIC STYLE",
+    "code": "13",
+    "updated": "17/09/2026",
+    "name": "BIRU MANHATTAN",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso Old Fashioned",
+    "ingredients": [
+      {
+        "name": "Batch Biru (RB)",
+        "unit": "OZ",
+        "qty": "2.25",
+        "spec": ""
+      },
+      {
+        "name": "Salmuera Aceituna",
+        "unit": "BSP",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Hielo",
+        "unit": "GR",
+        "qty": "100",
+        "spec": ""
+      },
+      {
+        "name": "Espuma de Cerveza (RB)",
+        "unit": "OZ",
+        "qty": "1.5",
+        "spec": ""
+      }
+    ],
+    "prep": "En un mixing glass agregar los ingredientes y refrescar por 15 segundos, servir sobre un vaso con hielo, agregar la espuma de cerveza y presentar."
+  },
+  {
+    "category": "KERO CLASSIC STYLE",
+    "code": "11",
+    "updated": "01/08/2024",
+    "name": "NAKED & NOT FAMOUS",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Old Fashioned",
+    "ingredients": [
+      {
+        "name": "Naked Tigre (RB)",
+        "unit": "OZ",
+        "qty": "2.75",
+        "spec": ""
+      },
+      {
+        "name": "Zumo de Yuzu (RB)",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Cold Draft Ice",
+        "unit": "GR",
+        "qty": "150",
+        "spec": ""
+      },
+      {
+        "name": "Piel de Naranja Kero (RB)",
+        "unit": "GR",
+        "qty": "5",
+        "spec": ""
+      }
+    ],
+    "prep": "Añadir todos los ingredientes en una coctelera y batir en hardshake. Servir sobre un vaso con hielo, decorar y presentar."
+  },
+  {
+    "category": "KOTEN Ø - CLASSICS Ø",
+    "code": "23",
+    "updated": "17/09/2026",
+    "name": "NØT NEGRØNI",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Cerámica Negra",
+    "ingredients": [
+      {
+        "name": "Batch Not Negroni (RB)",
+        "unit": "OZ",
+        "qty": "2",
+        "spec": ""
+      },
+      {
+        "name": "Batch Rojo Zero (RB)",
+        "unit": "OZ",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Piel de Naranja",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      }
+    ],
+    "prep": "En un mixing glass agregar los ingredientes y refrescar por 14 segundos, servir sobre hielo nuevo y decorar."
+  },
+  {
+    "category": "KOTEN Ø - CLASSICS Ø",
+    "code": "19",
+    "updated": "17/09/2026",
+    "name": "HIGHBALL 0.0",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso Long Drink Ferrand",
+    "ingredients": [
+      {
+        "name": "Cordial de Hierba Luisa y Lapsang (RB)",
+        "unit": "OZ",
+        "qty": "1.75",
+        "spec": ""
+      },
+      {
+        "name": "Cusqueña Trigo Cero",
+        "unit": "OZ",
+        "qty": "2.5",
+        "spec": ""
+      },
+      {
+        "name": "Agua con Gas Munay",
+        "unit": "OZ",
+        "qty": "3.5",
+        "spec": ""
+      },
+      {
+        "name": "Jarabe Simple (RB)",
+        "unit": "OZ",
+        "qty": "0.25",
+        "spec": ""
+      },
+      {
+        "name": "Zumo de Limón Criollo (RB)",
+        "unit": "OZ",
+        "qty": "0.125",
+        "spec": ""
+      },
+      {
+        "name": "Espiga de Trigo",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      }
+    ],
+    "prep": "Agregar los ingredientes a un vaso y mezclar ligeramente, decorar con espiga de trigo y presentar."
+  },
+  {
+    "category": "KOTEN Ø - CLASSICS Ø",
+    "code": "19",
+    "updated": "17/09/2026",
+    "name": "ZERO PALOMA",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso Long Drink Ferrand",
+    "ingredients": [
+      {
+        "name": "Shrub Floral",
+        "unit": "OZ",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Miel de Ají Limo",
+        "unit": "OZ",
+        "qty": "0.5",
+        "spec": ""
+      },
+      {
+        "name": "Zumo de Limón",
+        "unit": "OZ",
+        "qty": "0.25",
+        "spec": ""
+      },
+      {
+        "name": "Pink Tónica",
+        "unit": "OZ",
+        "qty": "4",
+        "spec": ""
+      },
+      {
+        "name": "Sal Ahumada",
+        "unit": "GR",
+        "qty": "1",
+        "spec": ""
+      }
+    ],
+    "prep": "Agregar los ingredientes en un vaso long drink previamente con sal ahumada, remover ligeramente y decorar."
+  },
+  {
+    "category": "ARUKORU NASHI - MOCKTAILS",
+    "code": "21",
+    "updated": "17/09/2026",
+    "name": "SOUR KUN",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Schott Zwiesel - Whisky Convention 300 ml",
+    "ingredients": [
+      {
+        "name": "Tuna Batch (RB)",
+        "unit": "OZ",
+        "qty": "4.5",
+        "spec": "135 ml"
+      },
+      {
+        "name": "Clara de Huevo (RB)",
+        "unit": "OZ",
+        "qty": "0.75",
+        "spec": "30 ml"
+      },
+      {
+        "name": "Cold Draft Ice",
+        "unit": "GR",
+        "qty": "200",
+        "spec": "4 cubos"
+      },
+      {
+        "name": "Ralladura de Chocolate Blanco 60%",
+        "unit": "GR",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Togarashi",
+        "unit": "GR",
+        "qty": "0.2",
+        "spec": ""
+      }
+    ],
+    "prep": "En una coctelera agregar todos los ingredientes y batir con hielo, servir en vaso con poco hielo. Decoramos con ralladura de chocolate blanco y togarashi."
+  },
+  {
+    "category": "ARUKORU NASHI - MOCKTAILS",
+    "code": "22",
+    "updated": "17/09/2026",
+    "name": "OSAKA FRESH",
+    "producer": "BAR",
+    "timing": "-",
+    "glassware": "Vaso Primary",
+    "ingredients": [
+      {
+        "name": "OSK Fresh",
+        "unit": "OZ",
+        "qty": "4.5",
+        "spec": ""
+      },
+      {
+        "name": "Agua con Gas",
+        "unit": "OZ",
+        "qty": "1.5",
+        "spec": ""
+      },
+      {
+        "name": "Hielo Cold Draft",
+        "unit": "GR",
+        "qty": "100",
+        "spec": ""
+      },
+      {
+        "name": "Pillé Ice",
+        "unit": "GR",
+        "qty": "50",
+        "spec": ""
+      },
+      {
+        "name": "Gajo de Toronja (RB)",
+        "unit": "GR",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Rama de Romero Torch (RB)",
+        "unit": "GR",
+        "qty": "1",
+        "spec": ""
+      }
+    ],
+    "prep": "Agregar los ingredientes en el vaso y remover ligeramente, terminar agregando pillé ice y la decoración asignada."
+  },
+  {
+    "category": "ØUT MENU",
+    "code": "S/C",
+    "updated": "17/09/2026",
+    "name": "NEGRONI KUNSEI",
+    "producer": "BAR",
+    "timing": "5 MINUTOS",
+    "glassware": "Schott Zwiesel - Whisky Convention 300 ml - Wood Box",
+    "ingredients": [
+      {
+        "name": "Batch de Negroni Kunsei",
+        "unit": "OZ",
+        "qty": "3.5",
+        "spec": ""
+      },
+      {
+        "name": "Palo Santo",
+        "unit": "GR",
+        "qty": "5",
+        "spec": ""
+      },
+      {
+        "name": "Hielo 5x5",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      },
+      {
+        "name": "Piel de Naranja (Con logo KERO)",
+        "unit": "UND",
+        "qty": "1",
+        "spec": ""
+      }
+    ],
+    "prep": "Servir el batch en un vaso con un cubo marcado y una piel de naranja marcada. Presentar en caja kunsei ahumado con palo santo."
+  }
+];
+
+    // Assign stable ID to each recipe
+    RECIPES.forEach((r, idx) => {
+      r._id = idx;
+    });
+
+    const grid = document.getElementById("recipeGrid");
+    const searchInput = document.getElementById("searchInput");
+    const filterTabs = document.getElementById("filterTabs");
+    const statsCounter = document.getElementById("statsCounter");
+    const resetAllBtn = document.getElementById("resetAllBtn");
+
+    let activeCategory = "ALL";
+    let searchQuery = "";
+    // Store multiplier per recipe ID (default 1)
+    const multipliers = {};
+
+    function getMultiplier(id) {
+      return multipliers[id] || 1;
+    }
+
+    function formatNumber(val) {
+      // Avoid floating point noise like 2.2500000000000004
+      const rounded = Math.round(val * 1000) / 1000;
+      return Number.isInteger(rounded) ? rounded.toString() : rounded.toString();
+    }
+
+    function getEquivalentNote(scaledQty, unit) {
+      const u = unit.toUpperCase();
+      // Helpful bar production conversions when scaling
+      if (u === "OZ" && scaledQty >= 4) {
+        const ml = Math.round(scaledQty * 29.5735);
+        return `≈ ${ml} ml`;
+      }
+      if (u === "GR" && scaledQty >= 1000) {
+        const kg = (scaledQty / 1000).toFixed(2);
+        return `≈ ${kg} kg`;
+      }
+      return "";
+    }
+
+    function formatIngredientName(name) {
+      if (name.includes("(RB)")) {
+        return name.replace("(RB)", '<span class="rb-tag">RB</span>');
+      }
+      if (name.includes("(RB Nueva)")) {
+        return name.replace("(RB Nueva)", '<span class="rb-tag">RB NUEVA</span>');
+      }
+      return name;
+    }
+
+    function getBadgeClass(category) {
+      if (category.includes("Ø") || category.includes("MOCKTAILS")) {
+        return category === "ØUT MENU" ? "cat-badge out" : "cat-badge zero";
+      }
+      return "cat-badge";
+    }
+
+    function updateResetAllVisibility() {
+      const hasAnyScaled = Object.values(multipliers).some((m) => m !== 1);
+      resetAllBtn.classList.toggle("visible", hasAnyScaled);
+    }
+
+    function updateCardQuantities(recipeId) {
+      const recipe = RECIPES[recipeId];
+      const card = document.querySelector(`.recipe-card[data-id="${recipeId}"]`);
+      if (!card || !recipe) return;
+
+      const mult = getMultiplier(recipeId);
+      card.classList.toggle("scaled", mult !== 1);
+
+      // Update input & preset buttons
+      const input = card.querySelector(".scale-input");
+      if (input && Number(input.value) !== mult) {
+        input.value = mult;
+      }
+
+      card.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.mult) === mult);
+      });
+
+      // Update ingredient quantities in DOM without full re-render
+      const qtyCells = card.querySelectorAll(".qty-cell");
+      recipe.ingredients.forEach((ing, idx) => {
+        const cell = qtyCells[idx];
+        if (!cell) return;
+        const baseNum = parseFloat(ing.qty);
+        if (isNaN(baseNum)) {
+          cell.innerHTML = `<span class="qty-val">${ing.qty}</span>`;
+          return;
+        }
+        const scaled = baseNum * mult;
+        const formatted = formatNumber(scaled);
+        const equiv = mult > 1 ? getEquivalentNote(scaled, ing.unit) : "";
+        cell.innerHTML = `
+          <span class="qty-val">${formatted}</span>
+          ${equiv ? `<span class="alt-equiv">${equiv}</span>` : ""}
+        `;
+      });
+
+      updateResetAllVisibility();
+    }
+
+    function setMultiplier(recipeId, newVal) {
+      let parsed = parseFloat(newVal);
+      if (isNaN(parsed) || parsed <= 0) {
+        parsed = 1;
+      }
+      // Limit reasonable max
+      if (parsed > 9999) parsed = 9999;
+      multipliers[recipeId] = parsed;
+      updateCardQuantities(recipeId);
+    }
+
+    function renderRecipes() {
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = RECIPES.filter((r) => {
+        const matchCat = activeCategory === "ALL" || r.category === activeCategory;
+        if (!matchCat) return false;
+        if (!q) return true;
+
+        const inName = r.name.toLowerCase().includes(q);
+        const inGlass = r.glassware.toLowerCase().includes(q);
+        const inPrep = r.prep.toLowerCase().includes(q);
+        const inCode = r.code.toLowerCase().includes(q);
+        const inIng = r.ingredients.some(
+          (i) => i.name.toLowerCase().includes(q) || (i.spec && i.spec.toLowerCase().includes(q))
+        );
+        return inName || inGlass || inPrep || inCode || inIng;
+      });
+
+      statsCounter.innerHTML = `Mostrando <strong>${filtered.length}</strong> de <strong>${RECIPES.length}</strong> recetas`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3>No se encontraron recetas</h3>
+            <p>Intenta con otro término de búsqueda o selecciona otra categoría.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((r) => {
+          const mult = getMultiplier(r._id);
+          const isScaled = mult !== 1;
+
+          const rowsHtml = r.ingredients
+            .map((ing) => {
+              const baseNum = parseFloat(ing.qty);
+              const scaled = isNaN(baseNum) ? ing.qty : formatNumber(baseNum * mult);
+              const equiv = !isNaN(baseNum) && mult > 1 ? getEquivalentNote(baseNum * mult, ing.unit) : "";
+
+              return `
+                <tr>
+                  <td>
+                    ${formatIngredientName(ing.name)}
+                    ${ing.spec ? `<span class="spec-note">${ing.spec}</span>` : ""}
+                  </td>
+                  <td class="num qty-cell">
+                    <span class="qty-val">${scaled}</span>
+                    ${equiv ? `<span class="alt-equiv">${equiv}</span>` : ""}
+                  </td>
+                  <td class="unit-val">${ing.unit}</td>
+                </tr>
+              `;
+            })
+            .join("");
+
+          const timingTag = r.timing && r.timing !== "-" ? `<span>⏱ ${r.timing}</span>` : "";
+
+          return `
+            <article class="recipe-card ${isScaled ? "scaled" : ""}" data-id="${r._id}">
+              <div>
+                <div class="card-top">
+                  <span class="${getBadgeClass(r.category)}">${r.category}</span>
+                  <div class="code-meta">Cód. ${r.code} · Act. ${r.updated}</div>
+                </div>
+                <h2 class="recipe-title">${r.name}</h2>
+                <div class="glassware-box">
+                  <span>🥃</span>
+                  <div><strong>Cristalería / Menaje:</strong> ${r.glassware}</div>
+                </div>
+
+                <div class="scaler-bar" aria-label="Calculadora de producción">
+                  <span class="scaler-label">🍸 Producción</span>
+                  <div class="scaler-controls">
+                    <button type="button" class="scale-step-btn" data-action="dec" title="Restar 1">−</button>
+                    <input
+                      type="number"
+                      class="scale-input"
+                      min="0.5"
+                      step="any"
+                      value="${mult}"
+                      aria-label="Cantidad de cócteles"
+                      title="Ingresa el número de cócteles"
+                    />
+                    <button type="button" class="scale-step-btn" data-action="inc" title="Sumar 1">+</button>
+                    <div class="preset-pills">
+                      <button type="button" class="preset-btn ${mult === 1 ? "active" : ""}" data-mult="1">1x</button>
+                      <button type="button" class="preset-btn ${mult === 5 ? "active" : ""}" data-mult="5">5x</button>
+                      <button type="button" class="preset-btn ${mult === 10 ? "active" : ""}" data-mult="10">10x</button>
+                      <button type="button" class="preset-btn ${mult === 20 ? "active" : ""}" data-mult="20">20x</button>
+                    </div>
+                  </div>
+                </div>
+
+                <table class="ing-table">
+                  <thead>
+                    <tr>
+                      <th>Ingrediente / Insumo</th>
+                      <th class="num">Cant.</th>
+                      <th>Unid.</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rowsHtml}
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="prep-box">
+                <div class="prep-label">
+                  <span>Preparación &amp; Emplatado</span>
+                  ${timingTag}
+                </div>
+                <p class="prep-text">${r.prep}</p>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // Event delegation for card scaler controls
+    grid.addEventListener("click", (e) => {
+      const card = e.target.closest(".recipe-card");
+      if (!card) return;
+      const recipeId = Number(card.dataset.id);
+
+      const stepBtn = e.target.closest(".scale-step-btn");
+      if (stepBtn) {
+        const current = getMultiplier(recipeId);
+        if (stepBtn.dataset.action === "inc") {
+          setMultiplier(recipeId, Math.floor(current) + 1);
+        } else if (stepBtn.dataset.action === "dec") {
+          const next = current > 1 ? Math.ceil(current) - 1 : 1;
+          setMultiplier(recipeId, Math.max(1, next));
+        }
+        return;
+      }
+
+      const presetBtn = e.target.closest(".preset-btn");
+      if (presetBtn) {
+        setMultiplier(recipeId, Number(presetBtn.dataset.mult));
+      }
+    });
+
+    grid.addEventListener("input", (e) => {
+      if (!e.target.classList.contains("scale-input")) return;
+      const card = e.target.closest(".recipe-card");
+      if (!card) return;
+      const recipeId = Number(card.dataset.id);
+      const rawVal = e.target.value;
+      if (rawVal === "") return; // allow typing
+      const val = parseFloat(rawVal);
+      if (!isNaN(val) && val > 0) {
+        multipliers[recipeId] = val;
+        // Update quantities without overwriting active input field
+        const recipe = RECIPES[recipeId];
+        card.classList.toggle("scaled", val !== 1);
+        card.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.mult) === val);
+        });
+        const qtyCells = card.querySelectorAll(".qty-cell");
+        recipe.ingredients.forEach((ing, idx) => {
+          const cell = qtyCells[idx];
+          const baseNum = parseFloat(ing.qty);
+          if (!cell || isNaN(baseNum)) return;
+          const scaled = baseNum * val;
+          const equiv = val > 1 ? getEquivalentNote(scaled, ing.unit) : "";
+          cell.innerHTML = `
+            <span class="qty-val">${formatNumber(scaled)}</span>
+            ${equiv ? `<span class="alt-equiv">${equiv}</span>` : ""}
+          `;
+        });
+        updateResetAllVisibility();
+      }
+    });
+
+    grid.addEventListener("change", (e) => {
+      if (!e.target.classList.contains("scale-input")) return;
+      const card = e.target.closest(".recipe-card");
+      if (!card) return;
+      const recipeId = Number(card.dataset.id);
+      setMultiplier(recipeId, e.target.value);
+    });
+
+    resetAllBtn.addEventListener("click", () => {
+      Object.keys(multipliers).forEach((id) => {
+        multipliers[id] = 1;
+        updateCardQuantities(Number(id));
+      });
+      updateResetAllVisibility();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderRecipes();
+    });
+
+    filterTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCategory = btn.dataset.cat;
+      renderRecipes();
+    });
+
+    renderRecipes();
+  </script>
+</body>
+</html>
