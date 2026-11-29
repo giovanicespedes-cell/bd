@@ -1,1 +1,1 @@
-cd "C:\Users\USER\Desktop\Recetas Scoolinary"
+sed -i "s|TU_SUPABASE_URL|$SUPABASE_URL|g; s|TU_SUPABASE_ANON_KEY|$SUPABASE_ANON_KEY|g" index.html
