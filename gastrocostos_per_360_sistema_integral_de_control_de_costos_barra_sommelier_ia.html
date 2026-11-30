@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GastroCostos Perú 360° — Sistema Integral de Control de Costos, Barra & Sommelier IA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .cell-input {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 3px 6px;
+      transition: all 0.15s ease;
+      width: 100%;
+    }
+    .cell-input:hover {
+      border-color: #cbd5e1;
+      background-color: #f8fafc;
+    }
+    .cell-input:focus {
+      outline: none;
+      border-color: #059669;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2);
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] { -moz-appearance: textfield; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ======================================================================= -->
+  <!-- 1. BARRA SUPERIOR EJECUTIVA Y CONTROLES GLOBALES                        -->
+  <!-- ======================================================================= -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30 border-b border-slate-800">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <!-- Identidad -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">GastroCostos Perú 360°</h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-900/90 text-emerald-300 border border-emerald-600/60">Suite Ejecutiva A&amp;B</span>
+          </div>
+          <p class="text-[11px] text-slate-300">Contador SUNAT · Gerente A&amp;B · Control Interno · Sommelier IA</p>
+        </div>
+      </div>
+
+      <!-- Controles Globales + Acciones -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Selector Régimen IGV Ventas Perú -->
+        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
+          <label for="igv-selector" class="text-[11px] font-semibold text-slate-300 mr-1.5 whitespace-nowrap">Régimen SUNAT:</label>
+          <select id="igv-selector" class="bg-slate-950 text-emerald-300 text-xs font-bold rounded px-2 py-1 border border-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-400 cursor-pointer">
+            <option value="0.105">MYPE Gastronómico 2026 (IGV 10.5%)</option>
+            <option value="0.150">Simulador MYPE 2027 (IGV 15.0%)</option>
+            <option value="0.180">Régimen General (IGV 18.0%)</option>
+          </select>
+        </div>
+
+        <!-- Input Editable Planilla Mensual (S/) -->
+        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5" title="Costo mensual de planilla (cocina + barra + salón) para el cálculo del Prime Cost Global">
+          <label for="input-planilla-mes" class="text-[11px] font-semibold text-slate-300 mr-1.5 whitespace-nowrap">Planilla Mensual (S/):</label>
+          <span class="text-xs font-mono text-emerald-400 mr-1">S/</span>
+          <input type="number" step="100" min="0" id="input-planilla-mes" class="w-24 bg-slate-950 text-white font-mono text-xs font-bold text-right rounded px-2 py-1 border border-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-400" />
+        </div>
+
+        <!-- Exportar CSV -->
+        <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Exportar CSV (Pestaña Activa)
+        </button>
+
+        <!-- Restaurar Datos Demo -->
+        <button id="btn-reset-demo" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-medium transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Restaurar Datos Demo
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Navegación de las 6 Pestañas -->
+    <div class="bg-slate-950/90 border-t border-slate-800">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex overflow-x-auto gap-1 pt-1.5">
+        <button data-tab="tab-compras" class="tab-btn active flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-lg border-t border-x transition whitespace-nowrap cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          01_Compras_Raw
+        </button>
+        <button data-tab="tab-maestro" class="tab-btn flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-lg border-t border-x transition whitespace-nowrap cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+          02_Maestro_Insumos
+        </button>
+        <button data-tab="tab-recetas" class="tab-btn flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-lg border-t border-x transition whitespace-nowrap cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          03_Recetas_Estandar
+        </button>
+        <button data-tab="tab-ingenieria" class="tab-btn flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-lg border-t border-x transition whitespace-nowrap cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          04_Ingenieria_Menu
+        </button>
+        <button data-tab="tab-kardex" class="tab-btn flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-lg border-t border-x transition whitespace-nowrap cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          05_Control_Fugas_Kardex
+        </button>
+        <button data-tab="tab-sommelier" class="tab-btn flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-lg border-t border-x transition whitespace-nowrap cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+          06_Sommelier_Barra
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- 4 TARJETAS KPI EN TIEMPO REAL                                           -->
+  <!-- ======================================================================= -->
+  <section class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <!-- KPI 1: Food Cost Promedio Cocina % -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">1. Food Cost Promedio Cocina %</span>
+          <span id="kpi-fc-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Meta &le;32%</span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-fc-val" class="text-2xl font-mono font-extrabold text-slate-900 tabular-nums">0.0%</span>
+          <span id="kpi-fc-sub" class="text-[11px] font-mono text-slate-500 tabular-nums">Ventas: S/ 0</span>
+        </div>
+      </div>
+
+      <!-- KPI 2: Pour Cost Promedio Barra % -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">2. Pour Cost Promedio Barra %</span>
+          <span id="kpi-pc-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Meta &le;18%</span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-pc-val" class="text-2xl font-mono font-extrabold text-slate-900 tabular-nums">0.0%</span>
+          <span id="kpi-pc-sub" class="text-[11px] font-mono text-slate-500 tabular-nums">Ventas: S/ 0</span>
+        </div>
+      </div>
+
+      <!-- KPI 3: Prime Cost Global % -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">3. Prime Cost Global %</span>
+          <span id="kpi-prime-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Meta &le;60%</span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-prime-val" class="text-2xl font-mono font-extrabold text-slate-900 tabular-nums">0.0%</span>
+          <span id="kpi-prime-sub" class="text-[11px] font-mono text-sky-700 font-semibold tabular-nums">Créd. IGV: S/ 0</span>
+        </div>
+      </div>
+
+      <!-- KPI 4: Alerta de Fugas Kardex -->
+      <div class="bg-rose-950 text-white rounded-xl border border-rose-800 shadow-sm p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-200">4. Alerta de Fugas Kardex</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-800 text-rose-100 border border-rose-600">Auditoría</span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-fuga-val" class="text-2xl font-mono font-extrabold text-rose-100 tabular-nums">S/ 0.00</span>
+          <span id="kpi-fuga-sub" class="text-[11px] font-mono text-rose-300">0 alertas</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- CONTENEDOR PRINCIPAL DE LAS 6 PESTAÑAS SINCRONIZADAS                    -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: 01_Compras_Raw                                             -->
+    <!-- ===================================================================== -->
+    <section id="tab-compras" class="tab-panel space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">01_Compras_Raw — Registro Tributario SUNAT (IGV 18% / ISC Licores / Mercado)</h2>
+            <span id="badge-compras-count" class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">0 filas</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">
+            <strong>Regla Contable:</strong> <em>Factura Electrónica</em> deduce 18% de crédito fiscal (<code class="bg-slate-100 px-1 rounded">Total / 1.18</code>). <em>Factura Licores (Con ISC no recuperable)</em> deduce el 18% de IGV manteniendo el ISC dentro del costo de barra. <em>Nota/Ticket Mercado</em> asume el 100% al costo.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <!-- Filtro rápido -->
+          <input type="text" id="filter-compras-input" placeholder="Buscar insumo o proveedor..." class="text-xs border border-slate-300 rounded-lg px-3 py-2 w-52 focus:outline-none focus:border-emerald-600" />
+          <!-- Botón Importar Tabla IA (TSV) -->
+          <button id="btn-open-tsv-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            Importar Tabla IA (TSV)
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulario Agregar Compra -->
+      <form id="form-add-compra" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 mb-2.5">+ Agregar Compra al Registro</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fecha</label>
+            <input type="date" id="c-fecha" required class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Proveedor</label>
+            <input type="text" id="c-proveedor" placeholder="Ej. Makro / Mercado" required class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tipo Documento Tributario</label>
+            <select id="c-comprobante" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:border-emerald-600 font-medium">
+              <option value="Factura">Factura Electrónica (Crédito Fiscal 18%)</option>
+              <option value="Factura_ISC">Factura Licores (Con ISC no recuperable)</option>
+              <option value="Informal">Nota/Ticket Mercado (Sin Crédito)</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Insumo Estandarizado</label>
+            <input type="text" id="c-estandar" placeholder="Ej. Lomo fino" required class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div class="lg:col-span-3 grid grid-cols-3 gap-1.5 items-end">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cant.</label>
+              <input type="number" step="0.001" min="0.001" id="c-cantidad" placeholder="10" required class="w-full text-xs text-right font-mono border border-slate-300 rounded-lg px-2 py-2 focus:outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Und.</label>
+              <select id="c-unidad" class="w-full text-xs border border-slate-300 rounded-lg px-1.5 py-2 bg-white focus:outline-none focus:border-emerald-600">
+                <option value="kg">kg</option>
+                <option value="lt">lt</option>
+                <option value="und">und</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Total S/</label>
+              <input type="number" step="0.01" min="0.01" id="c-precio" placeholder="150.00" required class="w-full text-xs text-right font-mono border border-slate-300 rounded-lg px-2 py-2 focus:outline-none focus:border-emerald-600" />
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 flex justify-end">
+          <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition cursor-pointer">
+            + Guardar Compra
+          </button>
+        </div>
+      </form>
+
+      <!-- Tabla 01_Compras_Raw -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto max-h-[520px]">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 z-10">
+              <tr class="bg-slate-900 text-slate-100 text-[11px] font-semibold uppercase tracking-wider">
+                <th class="py-3 px-3 whitespace-nowrap">Fecha</th>
+                <th class="py-3 px-3 whitespace-nowrap">Proveedor</th>
+                <th class="py-3 px-3 whitespace-nowrap">Tipo Documento (SUNAT)</th>
+                <th class="py-3 px-3 whitespace-nowrap bg-emerald-950 text-emerald-200">Insumo Estandarizado</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Cant. Bruta</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap">Unidad</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Total Pagado (S/)</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap bg-sky-950 text-sky-200">IGV Crédito (S/)</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap bg-emerald-900 text-emerald-100">Costo Neto Real (S/)</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap text-slate-300">Costo Unit. Neto</th>
+                <th class="py-3 px-2 text-center whitespace-nowrap">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-compras" class="divide-y divide-slate-200 text-xs"></tbody>
+            <tfoot id="tfoot-compras" class="bg-slate-100 border-t-2 border-slate-300 font-bold text-xs text-slate-900"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: 02_Maestro_Insumos                                         -->
+    <!-- ===================================================================== -->
+    <section id="tab-maestro" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">02_Maestro_Insumos — Diccionario de Costos Netos y Mermas</h2>
+            <span id="badge-maestro-count" class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200">0 insumos</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">
+            Sincronizado automáticamente con el último costo neto de <code class="bg-slate-100 px-1 rounded">01_Compras_Raw</code>. Edita <code class="bg-slate-100 px-1 rounded">Merma_%</code> para recalcular al instante el <code class="bg-slate-100 px-1 rounded">Costo_Real_Utilizable</code> por <code class="bg-slate-100 px-1 rounded">g</code>, <code class="bg-slate-100 px-1 rounded">ml</code> o <code class="bg-slate-100 px-1 rounded">und</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto max-h-[560px]">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 z-10">
+              <tr class="bg-slate-900 text-slate-100 text-[11px] font-semibold uppercase tracking-wider">
+                <th class="py-3 px-3 whitespace-nowrap">Código</th>
+                <th class="py-3 px-3 whitespace-nowrap">Insumo Estandarizado</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap">Unidad Base</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Último Costo Neto (Base)</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap bg-amber-950 text-amber-200">Merma_% (Editable)</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Rendimiento_%</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap bg-emerald-900 text-emerald-100">Costo Real Utilizable</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap text-slate-300">Ref. por kg / lt / und</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-maestro" class="divide-y divide-slate-200 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: 03_Recetas_Estandar                                        -->
+    <!-- ===================================================================== -->
+    <section id="tab-recetas" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+          <div>
+            <label for="filter-area-receta" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Filtrar por Área:</label>
+            <select id="filter-area-receta" class="text-xs font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-emerald-600 cursor-pointer">
+              <option value="ALL">Todas las Áreas</option>
+              <option value="Cocina (Platos)">Cocina (Platos)</option>
+              <option value="Barra Sin Alcohol (Mocktails/Autor)">Barra Sin Alcohol (Mocktails/Autor)</option>
+              <option value="Barra Con Alcohol (Coctelería/Vinos)">Barra Con Alcohol (Coctelería/Vinos)</option>
+            </select>
+          </div>
+          <div>
+            <label for="select-plato-activo" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-800 mb-1">Receta / Producto Seleccionado:</label>
+            <select id="select-plato-activo" class="min-w-[270px] text-sm font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-600 cursor-pointer"></select>
+          </div>
+          <div id="plato-meta-info" class="flex items-center gap-2 pb-0.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-open-new-plato" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+            + Nueva Receta / Bebida
+          </button>
+          <button id="btn-delete-plato" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer">
+            Eliminar
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Tabla Ingredientes (8 cols) -->
+        <div class="lg:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+            <h3 class="text-sm font-bold text-slate-800">Escandallo Estándar (Soporte en g / ml / und y Onzas Bar)</h3>
+            <span id="semaforo-leyenda-receta" class="text-[11px] text-slate-500">Semáforo Cocina: Verde &le;32% | Ámbar 32–38% | Rojo &gt;38%</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-slate-100 text-[11px] font-semibold uppercase tracking-wider">
+                  <th class="py-2.5 px-3">Insumo Estandarizado</th>
+                  <th class="py-2.5 px-3 text-center">Unidad Base</th>
+                  <th class="py-2.5 px-3 text-right">Cantidad Neta</th>
+                  <th class="py-2.5 px-3 text-right text-purple-300">Equiv. Onzas (1 oz = 29.57 ml)</th>
+                  <th class="py-2.5 px-3 text-right">Costo Útil Unit.</th>
+                  <th class="py-2.5 px-3 text-right bg-emerald-900 text-emerald-100">Costo Ingrediente</th>
+                  <th class="py-2.5 px-2 text-center">Quitar</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-receta-items" class="divide-y divide-slate-200 text-xs"></tbody>
+            </table>
+          </div>
+
+          <!-- Formulario Añadir Ingrediente (con selector Base o Onzas) -->
+          <form id="form-add-ingrediente-receta" class="p-3.5 bg-slate-50 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Insumo del Maestro:</label>
+              <select id="r-select-insumo" required class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-600"></select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Modo de Ingreso:</label>
+              <select id="r-modo-unidad" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-600">
+                <option value="base">Unidad Base (<span id="r-unidad-hint">g</span>)</option>
+                <option value="oz">Onzas Fluidas (oz)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cantidad:</label>
+              <input type="number" step="0.05" min="0.05" id="r-peso-neto" placeholder="Ej. 200 o 2" required class="w-full text-xs text-right font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-600" />
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+                + Añadir
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tarjeta Resumen Financiero (4 cols) -->
+        <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden sticky top-28">
+          <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Ficha Técnica Estándar</span>
+              <h3 id="resumen-plato-nombre" class="text-base font-bold leading-tight mt-0.5">—</h3>
+            </div>
+            <div id="resumen-foodcost-badge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-extrabold border shrink-0">
+              0.0% FC
+            </div>
+          </div>
+
+          <div class="p-4 space-y-3 text-xs">
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+              <span class="text-slate-600 font-medium">Subtotal Insumos Directos</span>
+              <span id="res-subtotal" class="font-mono font-semibold text-slate-900 tabular-nums">S/ 0.00</span>
+            </div>
+
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+              <div>
+                <span class="text-slate-700 font-semibold block">Factor Q % (Sazonadores/Garnish)</span>
+                <span class="text-[10px] text-slate-400">Margen operativo estándar: 4%</span>
+              </div>
+              <div class="flex items-center gap-1 w-24">
+                <input type="number" step="0.5" min="0" max="50" id="input-factor-q" class="w-full text-right font-mono font-bold text-slate-900 border border-slate-300 rounded-md px-2 py-1 focus:outline-none focus:border-emerald-600" />
+                <span class="text-slate-500 font-bold">%</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between py-2 px-3 rounded-lg bg-slate-100 border border-slate-200">
+              <span class="font-bold text-slate-800">Costo Total de Receta</span>
+              <span id="res-costo-total" class="font-mono text-sm font-extrabold text-slate-900 tabular-nums">S/ 0.00</span>
+            </div>
+
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+              <div>
+                <span class="text-slate-800 font-bold block">Precio Venta Carta (con IGV)</span>
+                <span class="text-[10px] text-slate-500">Editable en línea</span>
+              </div>
+              <div class="flex items-center gap-1 w-28">
+                <span class="text-slate-500 font-mono font-bold">S/</span>
+                <input type="number" step="0.50" min="1" id="input-precio-carta" class="w-full text-right font-mono font-bold text-emerald-900 bg-emerald-50/70 border border-emerald-300 rounded-md px-2 py-1 focus:outline-none focus:border-emerald-600" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+              <span class="text-slate-600 font-medium">Precio Neto sin IGV (<span class="igv-label-text">10.5%</span>)</span>
+              <span id="res-precio-neto" class="font-mono font-semibold text-slate-800 tabular-nums">S/ 0.00</span>
+            </div>
+
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+              <div>
+                <span id="res-cost-type-label" class="text-slate-700 font-bold block">Food Cost %</span>
+                <span id="res-cost-target-hint" class="text-[10px] text-slate-400">Verde &le;32% | Ámbar 32–38% | Rojo &gt;38%</span>
+              </div>
+              <span id="res-food-cost-pct" class="font-mono text-sm font-extrabold px-2.5 py-0.5 rounded-md tabular-nums">0.0%</span>
+            </div>
+
+            <div class="flex items-center justify-between py-2.5 px-3 rounded-lg bg-emerald-50 border border-emerald-200">
+              <div>
+                <span class="font-bold text-emerald-950 block">Margen Contribución Salón</span>
+                <span class="text-[10px] text-emerald-700">Precio Neto - Costo Receta</span>
+              </div>
+              <span id="res-margen-soles" class="font-mono text-base font-extrabold text-emerald-800 tabular-nums">S/ 0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 4: 04_Ingenieria_Menu (Matriz BCG + Comparativa Apps Delivery)-->
+    <!-- ===================================================================== -->
+    <section id="tab-ingenieria" class="tab-panel hidden space-y-5">
+      <!-- Encabezado y Controles Canal Delivery -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">04_Ingenieria_Menu — Matriz BCG &amp; Comparativa Salón vs. Apps Delivery (Rappi / PedidosYa)</h2>
+          <p class="text-xs text-slate-500 mt-1">
+            Edita las <strong>Unidades Vendidas Mes</strong> para recalcular la Matriz BCG y sincronizar el consumo teórico en <code class="bg-slate-100 px-1 rounded">05_Control_Fugas_Kardex</code>. Las ventas en Apps descuentan empaque y comisión (28% + 18% IGV), encendiendo <span class="text-rose-700 font-bold">Alerta Roja</span> si el margen neto cae bajo 15%.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+          <div>
+            <span class="text-slate-500 block text-[10px] uppercase font-bold">Mix Popularidad Prom.:</span>
+            <span id="bcg-avg-mix" class="font-mono font-extrabold text-slate-900">0.0%</span>
+          </div>
+          <div class="h-6 w-px bg-slate-300"></div>
+          <div>
+            <span class="text-slate-500 block text-[10px] uppercase font-bold">Margen Salón Prom.:</span>
+            <span id="bcg-avg-margin" class="font-mono font-extrabold text-emerald-800">S/ 0.00</span>
+          </div>
+          <div class="h-6 w-px bg-slate-300"></div>
+          <div class="flex items-center gap-1.5">
+            <label for="input-empaque-delivery" class="text-[10px] uppercase font-bold text-slate-600">Empaque App:</label>
+            <span class="font-mono text-slate-500">S/</span>
+            <input type="number" step="0.10" min="0" id="input-empaque-delivery" class="w-14 font-mono font-bold text-right bg-white border border-slate-300 rounded px-1.5 py-0.5 focus:outline-none focus:border-emerald-600" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla 1: Matriz BCG Interactiva -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Tabla A: Matriz BCG de Rentabilidad y Popularidad (Salón)</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-slate-100 text-[11px] font-semibold uppercase tracking-wider">
+                <th class="py-3 px-3 whitespace-nowrap">Producto / Receta</th>
+                <th class="py-3 px-3 whitespace-nowrap">Área</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap bg-slate-800 text-amber-200">Unidades Vendidas Mes</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Mix Ventas %</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Margen Unit. (S/)</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap bg-emerald-900 text-emerald-100">Margen Total Aportado (S/)</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap">Clasificación BCG</th>
+                <th class="py-3 px-3 whitespace-nowrap">Acción Recomendada</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-bcg" class="divide-y divide-slate-200 text-xs"></tbody>
+            <tfoot id="tfoot-bcg" class="bg-slate-100 border-t-2 border-slate-300 font-bold text-xs text-slate-900"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabla 2: Comparativa Salón vs. Apps Delivery -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Tabla B: Comparativa Canal Salón vs. Apps Delivery (Comisión 28% + IGV + Empaque)</h3>
+          <span class="text-[11px] text-rose-700 font-semibold">Alerta visual roja si Margen Neto App &lt; 15%</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-slate-100 text-[11px] font-semibold uppercase tracking-wider">
+                <th class="py-3 px-3 whitespace-nowrap">Producto</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Precio Carta</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Costo Receta</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap bg-emerald-900 text-emerald-100">Margen Salón (S/ y %)</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap bg-amber-950 text-amber-200">Comisión App (28%+IGV) + Empaque</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap bg-rose-950 text-rose-200">Margen Neto App (S/ y %)</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap">Diagnóstico Canal</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-delivery" class="divide-y divide-slate-200 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 5: 05_Control_Fugas_Kardex                                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-kardex" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">05_Control_Fugas_Kardex — Auditoría de Consumo Teórico vs. Consumo Real</h2>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-200">Control Interno</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">
+            Cruza ventas de <code class="bg-slate-100 px-1 rounded">04_Ingenieria_Menu</code> + gramajes de <code class="bg-slate-100 px-1 rounded">03_Recetas_Estandar</code> + mermas de <code class="bg-slate-100 px-1 rounded">02_Maestro_Insumos</code>. Edita <code class="bg-slate-100 px-1 rounded">Inv. Inicial</code> e <code class="bg-slate-100 px-1 rounded">Inv. Final Físico</code> para detectar fugas no justificadas.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto max-h-[560px]">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 z-10">
+              <tr class="bg-slate-900 text-slate-100 text-[11px] font-semibold uppercase tracking-wider">
+                <th class="py-3 px-3 whitespace-nowrap">Insumo Auditado</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap">Unidad</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap bg-slate-800 text-amber-200">Inv. Inicial</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">+ Compras Mes</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap bg-slate-800 text-amber-200">- Inv. Final Físico</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">= Consumo Real</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap bg-sky-950 text-sky-200">Consumo Bruto Teórico</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Desviación (Und / %)</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap bg-rose-950 text-rose-100">Fuga Valorizada (S/)</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap">Estado Auditoría</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-kardex" class="divide-y divide-slate-200 text-xs"></tbody>
+            <tfoot id="tfoot-kardex" class="bg-slate-100 border-t-2 border-slate-300 font-bold text-xs text-slate-900"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 6: 06_Sommelier_Barra                                         -->
+    <!-- ===================================================================== -->
+    <section id="tab-sommelier" class="tab-panel hidden space-y-5">
+      <!-- Panel de Selección del Simulador -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-purple-100 text-purple-900 border border-purple-200 text-[10px] font-extrabold uppercase tracking-wider">Sommelier IA &amp; Mixología</span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">06_Sommelier_Barra — Simulador de Maridaje y Rescate de Margen</h2>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">
+            Selecciona un plato de cocina y compáralo lado a lado con su maridaje sugerido <strong>Sin Alcohol</strong> y <strong>Con Alcohol</strong> para medir el incremento real en ticket promedio y utilidad bruta por mesa.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <label for="som-select-plato" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-800 mb-1.5">1. Plato de la Carta (Cocina):</label>
+            <select id="som-select-plato" class="w-full text-xs sm:text-sm font-bold text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-600 cursor-pointer"></select>
+          </div>
+
+          <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3">
+            <label for="som-select-mocktail" class="block text-[11px] font-bold uppercase tracking-wider text-teal-800 mb-1.5">2. Bebida Sin Alcohol Sugerida:</label>
+            <select id="som-select-mocktail" class="w-full text-xs sm:text-sm font-bold text-slate-900 bg-white border border-teal-300 rounded-lg px-3 py-2 focus:outline-none focus:border-teal-600 cursor-pointer"></select>
+          </div>
+
+          <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-3">
+            <label for="som-select-alcohol" class="block text-[11px] font-bold uppercase tracking-wider text-purple-800 mb-1.5">3. Bebida Con Alcohol Sugerida:</label>
+            <select id="som-select-alcohol" class="w-full text-xs sm:text-sm font-bold text-slate-900 bg-white border border-purple-300 rounded-lg px-3 py-2 focus:outline-none focus:border-purple-600 cursor-pointer"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Tarjetas Comparativas Lado a Lado -->
+      <div id="sommelier-cards-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Nota Técnica del Sommelier + Guion de Venta Sugestiva de 10 Segundos -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-purple-950 mb-2 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+              Nota Técnica de Maridaje del Sommelier
+            </h3>
+            <p id="som-nota-tecnica" class="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5"></p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px]">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">Equilibrio de Acidez</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">Corte de Grasa / Picante</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-slate-900 text-white rounded-xl border border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-sm font-bold text-emerald-300">Guion de Venta Sugestiva de 10 Segundos (Para Mozos)</h3>
+              <button type="button" id="btn-copy-guion" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                </svg>
+                Copiar Guion
+              </button>
+            </div>
+            <blockquote id="som-guion-texto" class="text-xs sm:text-sm text-slate-100 leading-relaxed bg-slate-800/90 border border-slate-700 rounded-xl p-3.5 italic"></blockquote>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            Reemplaza el genérico <em>"¿Qué van a tomar?"</em> por esta recomendación dual justo después de anotar el plato de fondo.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: IMPORTAR TABLA IA (TSV)                                        -->
+  <!-- ======================================================================= -->
+  <div id="modal-tsv" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Importar Tabla IA (TSV — Separada por Tabulaciones)</h3>
+          <p class="text-xs text-slate-300 mt-0.5">Pega las filas generadas por ChatGPT/Claude desde facturas o boletas de mercado</p>
+        </div>
+        <button type="button" id="btn-close-tsv" class="text-slate-300 hover:text-white p-1 rounded-lg cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600">
+          <p class="font-semibold text-slate-800 mb-1">Columnas TSV esperadas (7 columnas separadas por tabulación):</p>
+          <code class="block font-mono text-[11px] text-emerald-800 bg-emerald-50 p-2 rounded border border-emerald-200 overflow-x-auto whitespace-nowrap">
+            Fecha | Proveedor | Tipo_Doc (Factura / Factura_ISC / Informal) | Insumo_Estandarizado | Cantidad_Bruta | Unidad (kg/lt/und) | Total_Pagado_S
+          </code>
+        </div>
+
+        <div>
+          <label for="tsv-textarea" class="block text-xs font-semibold text-slate-700 mb-1.5">Pega aquí los datos TSV:</label>
+          <textarea id="tsv-textarea" rows="6" placeholder="29/11/2026	Terminal Pesquero VMT	Informal	Filete de bonito	10	kg	180.00&#10;29/11/2026	Bodega Ica SAC	Factura_ISC	Pisco Acholado 750ml	12	lt	696.00" class="w-full font-mono text-xs border border-slate-300 rounded-xl p-3 focus:outline-none focus:border-emerald-600"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="btn-fill-tsv-sample" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 underline cursor-pointer">
+            Insertar ejemplo TSV de prueba
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-cancel-tsv" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer">Cancelar</button>
+            <button type="button" id="btn-import-tsv" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold shadow-sm cursor-pointer">Importar Filas</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: NUEVA RECETA / BEBIDA                                          -->
+  <!-- ======================================================================= -->
+  <div id="modal-new-plato" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">+ Nueva Receta / Bebida Estándar</h3>
+        <button type="button" id="btn-close-new-plato" class="text-slate-300 hover:text-white p-1 rounded-lg cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="form-new-plato" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Plato o Bebida</label>
+          <input type="text" id="np-nombre" required placeholder="Ej. Pisco Sour Catedral / Causa Limeña" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Área</label>
+            <select id="np-categoria" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2.5 bg-white focus:outline-none focus:border-emerald-600">
+              <option value="Cocina (Platos)">Cocina (Platos)</option>
+              <option value="Barra Sin Alcohol (Mocktails/Autor)">Barra Sin Alcohol (Mocktails/Autor)</option>
+              <option value="Barra Con Alcohol (Coctelería/Vinos)">Barra Con Alcohol (Coctelería/Vinos)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Precio Carta (S/ con IGV)</label>
+            <input type="number" step="0.50" min="1" id="np-precio" required placeholder="26.00" class="w-full text-sm text-right font-mono border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-600" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Unidades Vendidas Estimadas al Mes</label>
+          <input type="number" step="1" min="0" id="np-unidades" required value="120" class="w-full text-sm text-right font-mono border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-new-plato" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold cursor-pointer">Crear Receta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: CONFIRMACIÓN PERSONALIZADA (SIN window.confirm)                -->
+  <!-- ======================================================================= -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5 space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirmar acción</h3>
+      <p id="confirm-message" class="text-xs text-slate-600 leading-relaxed">¿Estás seguro?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="btn-confirm-cancel" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer">Cancelar</button>
+        <button type="button" id="btn-confirm-accept" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold cursor-pointer">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificación Toast Flotante -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- LÓGICA JAVASCRIPT AUTOCONTENIDA Y SIN ERRORES                           -->
+  <!-- ======================================================================= -->
+  <script>
+    const STORAGE_KEY = 'gastrocostos_peru_360_v3_final';
+    const IGV_COMPRAS_RATE = 0.18;
+    const COMISION_APP_PCT = 28.0;
+    const ML_PER_OZ = 29.57;
+
+    const DEFAULT_STATE = {
+      igvVentasRate: 0.105,
+      planillaMensualSoles: 14500.00,
+      empaqueDeliverySoles: 2.80,
+      activeTab: 'tab-compras',
+      filterCompras: '',
+      filterAreaReceta: 'ALL',
+      selectedPlatoId: 'PLT-01',
+      sommelierPlatoId: 'PLT-01',
+      sommelierMocktailId: 'BEB-01',
+      sommelierAlcoholId: 'BEB-03',
+      compras: [
+        { id: 1, fecha: '2026-11-02', proveedor: 'Carnes del Sur SAC', comprobante: 'Factura', insumoEstandarizado: 'Lomo fino', cantidadBruta: 82, unidad: 'kg', precioTotal: 4450.96 },
+        { id: 2, fecha: '2026-11-03', proveedor: 'Terminal Pesquero VMT', comprobante: 'Informal', insumoEstandarizado: 'Filete de bonito', cantidadBruta: 65, unidad: 'kg', precioTotal: 1170.00 },
+        { id: 3, fecha: '2026-11-04', proveedor: 'Mercado Santa Anita', comprobante: 'Informal', insumoEstandarizado: 'Limón sutil', cantidadBruta: 150, unidad: 'kg', precioTotal: 675.00 },
+        { id: 4, fecha: '2026-11-05', proveedor: 'Mercado Santa Anita', comprobante: 'Informal', insumoEstandarizado: 'Papa amarilla', cantidadBruta: 125, unidad: 'kg', precioTotal: 500.00 },
+        { id: 5, fecha: '2026-11-06', proveedor: 'Mercado Santa Anita', comprobante: 'Informal', insumoEstandarizado: 'Cebolla roja', cantidadBruta: 95, unidad: 'kg', precioTotal: 285.00 },
+        { id: 6, fecha: '2026-11-07', proveedor: 'Makro Mayorista SA', comprobante: 'Factura', insumoEstandarizado: 'Arroz extra', cantidadBruta: 135, unidad: 'kg', precioTotal: 637.20 },
+        { id: 7, fecha: '2026-11-08', proveedor: 'Avícola San Fernando SA', comprobante: 'Factura', insumoEstandarizado: 'Pierna de pato', cantidadBruta: 50, unidad: 'kg', precioTotal: 1416.00 },
+        { id: 8, fecha: '2026-11-09', proveedor: 'Bodega & Viñedos Ica SAC', comprobante: 'Factura_ISC', insumoEstandarizado: 'Pisco Acholado 750ml', cantidadBruta: 24, unidad: 'lt', precioTotal: 1392.00 },
+        { id: 9, fecha: '2026-11-10', proveedor: 'Importadora Vinos del Sur SAC', comprobante: 'Factura_ISC', insumoEstandarizado: 'Vino Malbec Reserva 750ml', cantidadBruta: 27, unidad: 'lt', precioTotal: 1512.00 },
+        { id: 10, fecha: '2026-11-11', proveedor: 'Agroindustrias Selva SAC', comprobante: 'Factura', insumoEstandarizado: 'Pulpa de maracuyá', cantidadBruta: 40, unidad: 'kg', precioTotal: 377.60 },
+        { id: 11, fecha: '2026-11-12', proveedor: 'Mercado Santa Anita', comprobante: 'Informal', insumoEstandarizado: 'Hierba luisa fresca', cantidadBruta: 14, unidad: 'kg', precioTotal: 84.00 },
+        { id: 12, fecha: '2026-11-13', proveedor: 'Planta Hielo Glacial SAC', comprobante: 'Factura', insumoEstandarizado: 'Hielo en cubos', cantidadBruta: 210, unidad: 'kg', precioTotal: 297.36 },
+        { id: 13, fecha: '2026-11-14', proveedor: 'Makro Mayorista SA', comprobante: 'Factura', insumoEstandarizado: 'Ginger Ale', cantidadBruta: 45, unidad: 'lt', precioTotal: 238.95 },
+        { id: 14, fecha: '2026-11-15', proveedor: 'Mercado Santa Anita', comprobante: 'Informal', insumoEstandarizado: 'Tumbo serrano', cantidadBruta: 26, unidad: 'kg', precioTotal: 156.00 },
+        { id: 15, fecha: '2026-11-16', proveedor: 'Mercado Santa Anita', comprobante: 'Informal', insumoEstandarizado: 'Mix emoliente y cebada', cantidadBruta: 16, unidad: 'kg', precioTotal: 128.00 },
+        { id: 16, fecha: '2026-11-17', proveedor: 'Mercado Santa Anita', comprobante: 'Informal', insumoEstandarizado: 'Culantro y ajíes', cantidadBruta: 24, unidad: 'kg', precioTotal: 156.00 },
+        { id: 17, fecha: '2026-11-18', proveedor: 'Makro Mayorista SA', comprobante: 'Factura', insumoEstandarizado: 'Jarabe de goma', cantidadBruta: 25, unidad: 'lt', precioTotal: 147.50 }
+      ],
+      mermasConfig: {
+        'Lomo fino': 22,
+        'Filete de bonito': 28,
+        'Limón sutil': 60,
+        'Papa amarilla': 18,
+        'Cebolla roja': 18,
+        'Arroz extra': 0,
+        'Pierna de pato': 25,
+        'Pisco Acholado 750ml': 0,
+        'Vino Malbec Reserva 750ml': 0,
+        'Pulpa de maracuyá': 5,
+        'Hierba luisa fresca': 25,
+        'Hielo en cubos': 30,
+        'Ginger Ale': 2,
+        'Tumbo serrano': 45,
+        'Mix emoliente y cebada': 15,
+        'Culantro y ajíes': 28,
+        'Jarabe de goma': 0
+      },
+      inventariosConfig: {
+        'Lomo fino': { inicial: 15.0, final: 8.2 },
+        'Filete de bonito': { inicial: 12.0, final: 6.5 },
+        'Limón sutil': { inicial: 24.0, final: 13.0 },
+        'Papa amarilla': { inicial: 26.0, final: 19.5 },
+        'Cebolla roja': { inicial: 20.0, final: 15.0 },
+        'Arroz extra': { inicial: 30.0, final: 44.0 },
+        'Pierna de pato': { inicial: 10.0, final: 9.0 },
+        'Pisco Acholado 750ml': { inicial: 6.0, final: 4.8 },
+        'Vino Malbec Reserva 750ml': { inicial: 9.0, final: 7.2 },
+        'Pulpa de maracuyá': { inicial: 8.0, final: 14.0 },
+        'Hierba luisa fresca': { inicial: 3.0, final: 2.5 },
+        'Hielo en cubos': { inicial: 40.0, final: 32.0 },
+        'Ginger Ale': { inicial: 12.0, final: 14.0 },
+        'Tumbo serrano': { inicial: 6.0, final: 4.5 },
+        'Mix emoliente y cebada': { inicial: 5.0, final: 4.8 },
+        'Culantro y ajíes': { inicial: 5.0, final: 4.2 },
+        'Jarabe de goma': { inicial: 6.0, final: 9.5 }
+      },
+      platos: [
+        {
+          id: 'PLT-01',
+          nombre: 'Lomo Saltado Clásico',
+          categoria: 'Cocina (Platos)',
+          factorQ: 4,
+          precioCarta: 46.00,
+          unidadesVendidas: 300,
+          ingredientes: [
+            { insumo: 'Lomo fino', pesoNeto: 200 },
+            { insumo: 'Cebolla roja', pesoNeto: 110 },
+            { insumo: 'Papa amarilla', pesoNeto: 220 },
+            { insumo: 'Arroz extra', pesoNeto: 150 },
+            { insumo: 'Culantro y ajíes', pesoNeto: 15 }
+          ]
+        },
+        {
+          id: 'PLT-02',
+          nombre: 'Ceviche Mixto',
+          categoria: 'Cocina (Platos)',
+          factorQ: 4,
+          precioCarta: 42.00,
+          unidadesVendidas: 245,
+          ingredientes: [
+            { insumo: 'Filete de bonito', pesoNeto: 200 },
+            { insumo: 'Limón sutil', pesoNeto: 150 },
+            { insumo: 'Cebolla roja', pesoNeto: 90 },
+            { insumo: 'Culantro y ajíes', pesoNeto: 18 }
+          ]
+        },
+        {
+          id: 'PLT-03',
+          nombre: 'Arroz con Pato',
+          categoria: 'Cocina (Platos)',
+          factorQ: 4,
+          precioCarta: 48.00,
+          unidadesVendidas: 135,
+          ingredientes: [
+            { insumo: 'Pierna de pato', pesoNeto: 260 },
+            { insumo: 'Arroz extra', pesoNeto: 180 },
+            { insumo: 'Culantro y ajíes', pesoNeto: 45 },
+            { insumo: 'Cebolla roja', pesoNeto: 55 }
+          ]
+        },
+        {
+          id: 'BEB-01',
+          nombre: 'Emoliente Helado con Maracuyá',
+          categoria: 'Barra Sin Alcohol (Mocktails/Autor)',
+          factorQ: 4,
+          precioCarta: 16.00,
+          unidadesVendidas: 220,
+          ingredientes: [
+            { insumo: 'Mix emoliente y cebada', pesoNeto: 45 },
+            { insumo: 'Pulpa de maracuyá', pesoNeto: 65 },
+            { insumo: 'Limón sutil', pesoNeto: 12 },
+            { insumo: 'Jarabe de goma', pesoNeto: 25 },
+            { insumo: 'Hielo en cubos', pesoNeto: 130 }
+          ]
+        },
+        {
+          id: 'BEB-02',
+          nombre: 'Infusión Fría Hierba Luisa & Tumbo',
+          categoria: 'Barra Sin Alcohol (Mocktails/Autor)',
+          factorQ: 4,
+          precioCarta: 17.00,
+          unidadesVendidas: 210,
+          ingredientes: [
+            { insumo: 'Hierba luisa fresca', pesoNeto: 25 },
+            { insumo: 'Tumbo serrano', pesoNeto: 65 },
+            { insumo: 'Jarabe de goma', pesoNeto: 25 },
+            { insumo: 'Hielo en cubos', pesoNeto: 140 }
+          ]
+        },
+        {
+          id: 'BEB-03',
+          nombre: 'Chilcano de Pisco Acholado & Kion',
+          categoria: 'Barra Con Alcohol (Coctelería/Vinos)',
+          factorQ: 4,
+          precioCarta: 26.00,
+          unidadesVendidas: 270,
+          ingredientes: [
+            { insumo: 'Pisco Acholado 750ml', pesoNeto: 59.14 },
+            { insumo: 'Ginger Ale', pesoNeto: 140 },
+            { insumo: 'Limón sutil', pesoNeto: 15 },
+            { insumo: 'Hielo en cubos', pesoNeto: 140 }
+          ]
+        },
+        {
+          id: 'BEB-04',
+          nombre: 'Copa Vino Malbec Reserva',
+          categoria: 'Barra Con Alcohol (Coctelería/Vinos)',
+          factorQ: 4,
+          precioCarta: 28.00,
+          unidadesVendidas: 170,
+          ingredientes: [
+            { insumo: 'Vino Malbec Reserva 750ml', pesoNeto: 147.85 }
+          ]
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+        }
+      } catch (err) {
+        console.warn('Error cargando localStorage:', err);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Error guardando localStorage:', err);
+      }
+    }
+
+    const fmtSoles = (n) => `S/ ${Number(n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const fmtSolesUnit = (n) => `S/ ${Number(n || 0).toLocaleString('es-PE', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}`;
+    const fmtPct = (n) => `${Number(n || 0).toFixed(1)}%`;
+    const isBarraCat = (cat) => String(cat || '').toLowerCase().includes('barra');
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // CÁLCULOS CONTABLES, OPERATIVOS Y DE AUDITORÍA
+    // =========================================================================
+    function calcCompraAccounting(compra) {
+      const totalPagado = parseFloat(compra.precioTotal) || 0;
+      const cant = parseFloat(compra.cantidadBruta) || 0;
+      const tipo = compra.comprobante;
+
+      let costoNetoReal = totalPagado;
+      let igvCreditoFiscal = 0;
+
+      if (tipo === 'Factura' || tipo === 'Factura_ISC') {
+        costoNetoReal = totalPagado / (1 + IGV_COMPRAS_RATE);
+        igvCreditoFiscal = totalPagado - costoNetoReal;
+      }
+
+      const costoUnitarioNeto = cant > 0 ? costoNetoReal / cant : 0;
+      return { totalPagado, igvCreditoFiscal, costoNetoReal, costoUnitarioNeto };
+    }
+
+    function buildMaestroInsumos() {
+      const map = new Map();
+      state.compras.forEach((c) => {
+        const name = (c.insumoEstandarizado || '').trim();
+        if (!name) return;
+        const acc = calcCompraAccounting(c);
+
+        let unidadBase = 'und';
+        let factorConv = 1;
+        if (c.unidad === 'kg') {
+          unidadBase = 'g';
+          factorConv = 1000;
+        } else if (c.unidad === 'lt') {
+          unidadBase = 'ml';
+          factorConv = 1000;
+        }
+
+        const prev = map.get(name) || { comprasBrutasTotal: 0 };
+        map.set(name, {
+          insumoEstandarizado: name,
+          unidadCompra: c.unidad,
+          unidadBase,
+          factorConv,
+          ultimoCostoCompraNeto: acc.costoUnitarioNeto,
+          ultimoCostoBaseNeto: acc.costoUnitarioNeto / factorConv,
+          comprasBrutasTotal: prev.comprasBrutasTotal + (parseFloat(c.cantidadBruta) || 0)
+        });
+      });
+
+      const list = [];
+      let idx = 1;
+      map.forEach((item, name) => {
+        const rawMerma = state.mermasConfig[name] !== undefined ? parseFloat(state.mermasConfig[name]) : 0;
+        const mermaPct = Math.min(Math.max(rawMerma, 0), 95);
+        const rendimientoPct = 100 - mermaPct;
+        const factorRendimiento = rendimientoPct / 100;
+        const costoRealUtilizable = factorRendimiento > 0 ? item.ultimoCostoBaseNeto / factorRendimiento : item.ultimoCostoBaseNeto;
+
+        list.push({
+          codigo: `INS-${String(idx).padStart(3, '0')}`,
+          insumoEstandarizado: name,
+          unidadCompra: item.unidadCompra,
+          unidadBase: item.unidadBase,
+          factorConv: item.factorConv,
+          ultimoCostoCompraNeto: item.ultimoCostoCompraNeto,
+          ultimoCostoBaseNeto: item.ultimoCostoBaseNeto,
+          mermaPct,
+          rendimientoPct,
+          factorRendimiento,
+          costoRealUtilizable,
+          comprasBrutasTotal: item.comprasBrutasTotal
+        });
+        idx++;
+      });
+
+      return list;
+    }
+
+    function calcPlatoMetrics(plato, maestroMap) {
+      let subtotalInsumos = 0;
+      const ingredientesCalculados = plato.ingredientes.map((ing) => {
+        const info = maestroMap.get(ing.insumo);
+        const costoUnitUtil = info ? info.costoRealUtilizable : 0;
+        const unidadBase = info ? info.unidadBase : 'g';
+        const costoIng = (parseFloat(ing.pesoNeto) || 0) * costoUnitUtil;
+        subtotalInsumos += costoIng;
+        return { ...ing, unidadBase, costoUnitUtil, costoIng };
+      });
+
+      const factorQ = parseFloat(plato.factorQ) || 0;
+      const costoReceta = subtotalInsumos * (1 + factorQ / 100);
+      const precioCarta = parseFloat(plato.precioCarta) || 0;
+      const precioVentaNeto = precioCarta / (1 + state.igvVentasRate);
+
+      const costPctSalon = precioVentaNeto > 0 ? (costoReceta / precioVentaNeto) * 100 : 0;
+      const margenSalonSoles = precioVentaNeto - costoReceta;
+      const margenSalonPct = precioVentaNeto > 0 ? (margenSalonSoles / precioVentaNeto) * 100 : 0;
+
+      // Canal Apps Delivery: Comisión 28% + 18% IGV + Empaque
+      const comisionConIgv = precioCarta * (COMISION_APP_PCT / 100) * (1 + IGV_COMPRAS_RATE);
+      const empaque = parseFloat(state.empaqueDeliverySoles) || 0;
+      const costoCanalApp = comisionConIgv + empaque;
+      const margenAppSoles = precioVentaNeto - costoReceta - costoCanalApp;
+      const margenAppPct = precioVentaNeto > 0 ? (margenAppSoles / precioVentaNeto) * 100 : 0;
+
+      return {
+        ...plato,
+        isBarra: isBarraCat(plato.categoria),
+        ingredientesCalculados,
+        subtotalInsumos,
+        costoReceta,
+        precioVentaNeto,
+        costPctSalon,
+        margenSalonSoles,
+        margenSalonPct,
+        costoCanalApp,
+        margenAppSoles,
+        margenAppPct
+      };
+    }
+
+    function buildKardexData(maestroList) {
+      const consumoNetoMap = new Map();
+      state.platos.forEach((p) => {
+        const u = parseInt(p.unidadesVendidas, 10) || 0;
+        if (u <= 0) return;
+        p.ingredientes.forEach((ing) => {
+          const prev = consumoNetoMap.get(ing.insumo) || 0;
+          consumoNetoMap.set(ing.insumo, prev + u * (parseFloat(ing.pesoNeto) || 0));
+        });
+      });
+
+      return maestroList.map((m) => {
+        const name = m.insumoEstandarizado;
+        if (!state.inventariosConfig[name]) {
+          state.inventariosConfig[name] = { inicial: 0, final: 0 };
+        }
+        const inv = state.inventariosConfig[name];
+        const invInicial = parseFloat(inv.inicial) || 0;
+        const invFinal = parseFloat(inv.final) || 0;
+        const comprasMes = m.comprasBrutasTotal;
+
+        const consumoReal = Math.max(0, invInicial + comprasMes - invFinal);
+        const consumoNetoBase = consumoNetoMap.get(name) || 0;
+        const consumoBrutoBase = m.factorRendimiento > 0 ? consumoNetoBase / m.factorRendimiento : consumoNetoBase;
+        const consumoBrutoTeorico = consumoBrutoBase / m.factorConv;
+
+        const desviacionCant = consumoReal - consumoBrutoTeorico;
+        const desviacionPct = consumoBrutoTeorico > 0
+          ? (desviacionCant / consumoBrutoTeorico) * 100
+          : (consumoReal > 0 ? 100 : 0);
+
+        const fugaSoles = desviacionCant > 0 ? desviacionCant * m.ultimoCostoCompraNeto : 0;
+
+        let estado = 'Controlado';
+        if (desviacionPct > 5) estado = 'Fuga Crítica';
+        else if (desviacionPct > 2) estado = 'Desviación Moderada';
+
+        return {
+          insumo: name,
+          unidad: m.unidadCompra,
+          invInicial,
+          comprasMes,
+          invFinal,
+          consumoReal,
+          consumoBrutoTeorico,
+          desviacionCant,
+          desviacionPct,
+          fugaSoles,
+          estado
+        };
+      });
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE INTERFAZ Y KPIs
+    // =========================================================================
+    function renderAll() {
+      document.getElementById('igv-selector').value = state.igvVentasRate.toFixed(3);
+      document.getElementById('input-planilla-mes').value = Number(state.planillaMensualSoles).toFixed(0);
+      document.getElementById('input-empaque-delivery').value = Number(state.empaqueDeliverySoles).toFixed(2);
+
+      const igvText = `${(state.igvVentasRate * 100).toFixed(1)}%`;
+      document.querySelectorAll('.igv-label-text').forEach((el) => (el.textContent = igvText));
+
+      const maestroList = buildMaestroInsumos();
+      const maestroMap = new Map(maestroList.map((m) => [m.insumoEstandarizado, m]));
+      const kardexData = buildKardexData(maestroList);
+
+      renderCompras();
+      renderMaestro(maestroList);
+      renderRecetas(maestroList, maestroMap);
+      renderIngenieria(maestroMap);
+      renderKardex(kardexData);
+      renderSommelier(maestroMap);
+      renderKPIs(maestroMap, kardexData);
+
+      saveState();
+    }
+
+    function renderKPIs(maestroMap, kardexData) {
+      let igvCreditoTotal = 0;
+      state.compras.forEach((c) => {
+        igvCreditoTotal += calcCompraAccounting(c).igvCreditoFiscal;
+      });
+
+      let ventasCocinaNetas = 0;
+      let costoCocinaTotal = 0;
+      let ventasBarraNetas = 0;
+      let costoBarraTotal = 0;
+
+      state.platos.forEach((p) => {
+        const m = calcPlatoMetrics(p, maestroMap);
+        const u = parseInt(p.unidadesVendidas, 10) || 0;
+        if (m.isBarra) {
+          ventasBarraNetas += u * m.precioVentaNeto;
+          costoBarraTotal += u * m.costoReceta;
+        } else {
+          ventasCocinaNetas += u * m.precioVentaNeto;
+          costoCocinaTotal += u * m.costoReceta;
+        }
+      });
+
+      const fcAvg = ventasCocinaNetas > 0 ? (costoCocinaTotal / ventasCocinaNetas) * 100 : 0;
+      const pcAvg = ventasBarraNetas > 0 ? (costoBarraTotal / ventasBarraNetas) * 100 : 0;
+
+      const ventasTotalesNetas = ventasCocinaNetas + ventasBarraNetas;
+      const costoTotalVendido = costoCocinaTotal + costoBarraTotal;
+      const planilla = parseFloat(state.planillaMensualSoles) || 0;
+      const primeCostPct = ventasTotalesNetas > 0 ? ((costoTotalVendido + planilla) / ventasTotalesNetas) * 100 : 0;
+
+      // KPI 1: Food Cost Cocina
+      document.getElementById('kpi-fc-val').textContent = fmtPct(fcAvg);
+      document.getElementById('kpi-fc-sub').textContent = `Ventas: ${fmtSoles(ventasCocinaNetas)}`;
+      const fcBadge = document.getElementById('kpi-fc-badge');
+      fcBadge.className = fcAvg <= 32
+        ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+        : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+      fcBadge.textContent = fcAvg <= 32 ? 'Meta ≤32%' : 'Excedido >32%';
+
+      // KPI 2: Pour Cost Barra
+      document.getElementById('kpi-pc-val').textContent = fmtPct(pcAvg);
+      document.getElementById('kpi-pc-sub').textContent = `Ventas: ${fmtSoles(ventasBarraNetas)}`;
+      const pcBadge = document.getElementById('kpi-pc-badge');
+      pcBadge.className = pcAvg <= 18
+        ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+        : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      pcBadge.textContent = pcAvg <= 18 ? 'Meta ≤18%' : 'Revisar >18%';
+
+      // KPI 3: Prime Cost Global
+      document.getElementById('kpi-prime-val').textContent = fmtPct(primeCostPct);
+      document.getElementById('kpi-prime-sub').textContent = `Créd. IGV: ${fmtSoles(igvCreditoTotal)}`;
+      const primeBadge = document.getElementById('kpi-prime-badge');
+      primeBadge.className = primeCostPct <= 60
+        ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+        : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+      primeBadge.textContent = primeCostPct <= 60 ? 'Óptimo ≤60%' : 'Alto >60%';
+
+      // KPI 4: Alerta Fugas Kardex
+      const fugaTotal = kardexData.reduce((acc, k) => acc + k.fugaSoles, 0);
+      const alertasCount = kardexData.filter((k) => k.desviacionPct > 2).length;
+      document.getElementById('kpi-fuga-val').textContent = fmtSoles(fugaTotal);
+      document.getElementById('kpi-fuga-sub').textContent = `${alertasCount} insumos desviados`;
+    }
+
+    // --- Pestaña 1: 01_Compras_Raw ---
+    function renderCompras() {
+      const tbody = document.getElementById('tbody-compras');
+      const query = (state.filterCompras || '').toLowerCase();
+      const filtered = state.compras.filter((c) =>
+        c.insumoEstandarizado.toLowerCase().includes(query) ||
+        c.proveedor.toLowerCase().includes(query)
+      );
+
+      document.getElementById('badge-compras-count').textContent = `${filtered.length} de ${state.compras.length} filas`;
+
+      let sumPagado = 0;
+      let sumIgv = 0;
+      let sumNeto = 0;
+
+      tbody.innerHTML = filtered.map((c) => {
+        const acc = calcCompraAccounting(c);
+        sumPagado += acc.totalPagado;
+        sumIgv += acc.igvCreditoFiscal;
+        sumNeto += acc.costoNetoReal;
+
+        let compClass = 'text-amber-800 bg-amber-50/60';
+        if (c.comprobante === 'Factura') compClass = 'text-sky-800 bg-sky-50/60';
+        if (c.comprobante === 'Factura_ISC') compClass = 'text-purple-800 bg-purple-50/60';
+
+        return `
+          <tr class="hover:bg-slate-50 transition-colors" data-compra-id="${c.id}">
+            <td class="py-1.5 px-2 whitespace-nowrap">
+              <input type="date" data-field="fecha" value="${c.fecha}" class="cell-input text-xs text-slate-700 w-32" />
+            </td>
+            <td class="py-1.5 px-2 whitespace-nowrap">
+              <input type="text" data-field="proveedor" value="${escapeHtml(c.proveedor)}" class="cell-input text-xs font-medium text-slate-800 min-w-[160px]" />
+            </td>
+            <td class="py-1.5 px-2 whitespace-nowrap">
+              <select data-field="comprobante" class="cell-input text-xs font-semibold cursor-pointer min-w-[225px] ${compClass}">
+                <option value="Factura" ${c.comprobante === 'Factura' ? 'selected' : ''}>Factura Electrónica (Crédito Fiscal 18%)</option>
+                <option value="Factura_ISC" ${c.comprobante === 'Factura_ISC' ? 'selected' : ''}>Factura Licores (Con ISC no recuperable)</option>
+                <option value="Informal" ${c.comprobante === 'Informal' ? 'selected' : ''}>Nota/Ticket Mercado (Sin Crédito)</option>
+              </select>
+            </td>
+            <td class="py-1.5 px-2 whitespace-nowrap bg-emerald-50/30">
+              <input type="text" data-field="insumoEstandarizado" value="${escapeHtml(c.insumoEstandarizado)}" class="cell-input text-xs font-bold text-emerald-950 min-w-[165px]" />
+            </td>
+            <td class="py-1.5 px-2 whitespace-nowrap">
+              <input type="number" step="0.001" min="0.001" data-field="cantidadBruta" value="${c.cantidadBruta}" class="cell-input text-xs text-right font-mono tabular-nums w-20" />
+            </td>
+            <td class="py-1.5 px-2 text-center whitespace-nowrap">
+              <select data-field="unidad" class="cell-input text-xs text-center font-mono cursor-pointer w-16">
+                <option value="kg" ${c.unidad === 'kg' ? 'selected' : ''}>kg</option>
+                <option value="lt" ${c.unidad === 'lt' ? 'selected' : ''}>lt</option>
+                <option value="und" ${c.unidad === 'und' ? 'selected' : ''}>und</option>
+              </select>
+            </td>
+            <td class="py-1.5 px-2 whitespace-nowrap">
+              <input type="number" step="0.01" min="0" data-field="precioTotal" value="${Number(c.precioTotal).toFixed(2)}" class="cell-input text-xs text-right font-mono tabular-nums w-24" />
+            </td>
+            <td class="py-1.5 px-3 text-right font-mono font-semibold text-sky-800 bg-sky-50/50 tabular-nums whitespace-nowrap">
+              ${fmtSoles(acc.igvCreditoFiscal)}
+            </td>
+            <td class="py-1.5 px-3 text-right font-mono font-bold text-emerald-900 bg-emerald-50/60 tabular-nums whitespace-nowrap">
+              ${fmtSoles(acc.costoNetoReal)}
+            </td>
+            <td class="py-1.5 px-3 text-right font-mono text-slate-600 tabular-nums whitespace-nowrap">
+              ${fmtSoles(acc.costoUnitarioNeto)} <span class="text-[10px] text-slate-400">/${c.unidad}</span>
+            </td>
+            <td class="py-1.5 px-2 text-center whitespace-nowrap">
+              <button type="button" data-delete-compra="${c.id}" title="Eliminar compra" class="p-1 text-slate-400 hover:text-rose-600 rounded transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('tfoot-compras').innerHTML = `
+        <tr>
+          <td colspan="6" class="py-2.5 px-3 text-right uppercase tracking-wider text-[11px] text-slate-600">Totales Filtrados:</td>
+          <td class="py-2.5 px-3 text-right font-mono tabular-nums">${fmtSoles(sumPagado)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-sky-900 bg-sky-100/70 tabular-nums">${fmtSoles(sumIgv)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-emerald-950 bg-emerald-100/70 tabular-nums">${fmtSoles(sumNeto)}</td>
+          <td colspan="2"></td>
+        </tr>
+      `;
+    }
+
+    // --- Pestaña 2: 02_Maestro_Insumos ---
+    function renderMaestro(maestroList) {
+      const tbody = document.getElementById('tbody-maestro');
+      document.getElementById('badge-maestro-count').textContent = `${maestroList.length} insumos`;
+
+      tbody.innerHTML = maestroList.map((m) => {
+        const refMayor = m.unidadBase === 'und'
+          ? fmtSoles(m.costoRealUtilizable)
+          : `${fmtSoles(m.costoRealUtilizable * 1000)} /${m.unidadCompra}`;
+
+        return `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-2 px-3 font-mono text-slate-500 whitespace-nowrap">${m.codigo}</td>
+            <td class="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(m.insumoEstandarizado)}</td>
+            <td class="py-2 px-3 text-center whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-semibold text-slate-700">${m.unidadBase}</span>
+            </td>
+            <td class="py-2 px-3 text-right font-mono text-slate-600 tabular-nums whitespace-nowrap">
+              ${m.unidadBase === 'und' ? fmtSoles(m.ultimoCostoBaseNeto) : fmtSolesUnit(m.ultimoCostoBaseNeto)}
+            </td>
+            <td class="py-1.5 px-3 text-right bg-amber-50/40 whitespace-nowrap">
+              <div class="inline-flex items-center justify-end gap-1">
+                <input type="number" step="1" min="0" max="90" data-merma-insumo="${escapeHtml(m.insumoEstandarizado)}" value="${m.mermaPct}" class="cell-input text-right font-mono font-bold text-amber-900 w-16 tabular-nums" />
+                <span class="text-amber-800 font-semibold">%</span>
+              </div>
+            </td>
+            <td class="py-2 px-3 text-right font-mono font-semibold text-slate-700 tabular-nums whitespace-nowrap">${m.rendimientoPct.toFixed(0)}%</td>
+            <td class="py-2 px-3 text-right font-mono font-bold text-emerald-900 bg-emerald-50/60 tabular-nums whitespace-nowrap">
+              ${m.unidadBase === 'und' ? fmtSoles(m.costoRealUtilizable) : fmtSolesUnit(m.costoRealUtilizable)} <span class="text-[10px] font-normal text-emerald-700">/${m.unidadBase}</span>
+            </td>
+            <td class="py-2 px-3 text-right font-mono text-slate-500 tabular-nums whitespace-nowrap">${refMayor}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- Pestaña 3: 03_Recetas_Estandar ---
+    function renderRecetas(maestroList, maestroMap) {
+      const areaFilter = state.filterAreaReceta || 'ALL';
+      document.getElementById('filter-area-receta').value = areaFilter;
+
+      const filtered = areaFilter === 'ALL'
+        ? state.platos
+        : state.platos.filter((p) => p.categoria === areaFilter);
+
+      const listToUse = filtered.length > 0 ? filtered : state.platos;
+      if (!listToUse.some((p) => p.id === state.selectedPlatoId) && listToUse.length > 0) {
+        state.selectedPlatoId = listToUse[0].id;
+      }
+
+      const selectPlato = document.getElementById('select-plato-activo');
+      selectPlato.innerHTML = listToUse.map((p) =>
+        `<option value="${p.id}" ${p.id === state.selectedPlatoId ? 'selected' : ''}>${escapeHtml(p.nombre)} [${p.id}]</option>`
+      ).join('');
+
+      const plato = state.platos.find((p) => p.id === state.selectedPlatoId);
+      if (!plato) return;
+
+      const metrics = calcPlatoMetrics(plato, maestroMap);
+      const isBarra = metrics.isBarra;
+
+      document.getElementById('plato-meta-info').innerHTML = `
+        <span class="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 font-mono text-xs font-semibold text-slate-700">${plato.id}</span>
+        <span class="px-2.5 py-1 rounded-md border text-xs font-semibold ${isBarra ? 'bg-purple-50 border-purple-200 text-purple-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}">${escapeHtml(plato.categoria)}</span>
+      `;
+
+      document.getElementById('semaforo-leyenda-receta').textContent = isBarra
+        ? 'Semáforo Barra (Pour Cost): Verde ≤18% | Ámbar 18–24% | Rojo >24%'
+        : 'Semáforo Cocina (Food Cost): Verde ≤32% | Ámbar 32–38% | Rojo >38%';
+
+      const tbody = document.getElementById('tbody-receta-items');
+      tbody.innerHTML = metrics.ingredientesCalculados.map((ing, idx) => {
+        const unitLabel = ing.unidadBase === 'und' ? fmtSoles(ing.costoUnitUtil) : fmtSolesUnit(ing.costoUnitUtil);
+        const ozDisplay = ing.unidadBase === 'ml' ? `${(ing.pesoNeto / ML_PER_OZ).toFixed(2)} oz` : '—';
+
+        return `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-2 px-3 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(ing.insumo)}</td>
+            <td class="py-2 px-3 text-center whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded bg-slate-100 font-mono text-[11px] text-slate-600">${ing.unidadBase}</span>
+            </td>
+            <td class="py-1.5 px-3 text-right whitespace-nowrap">
+              <input type="number" step="0.1" min="0.1" data-ing-index="${idx}" value="${Number(ing.pesoNeto).toFixed(2)}" class="cell-input text-right font-mono font-bold text-slate-900 w-24 tabular-nums" />
+            </td>
+            <td class="py-2 px-3 text-right font-mono text-purple-800 font-semibold tabular-nums whitespace-nowrap">${ozDisplay}</td>
+            <td class="py-2 px-3 text-right font-mono text-slate-500 tabular-nums whitespace-nowrap">${unitLabel}</td>
+            <td class="py-2 px-3 text-right font-mono font-bold text-emerald-900 bg-emerald-50/60 tabular-nums whitespace-nowrap">${fmtSoles(ing.costoIng)}</td>
+            <td class="py-2 px-2 text-center whitespace-nowrap">
+              <button type="button" data-remove-ing="${idx}" title="Quitar ingrediente" class="p-1 text-slate-400 hover:text-rose-600 rounded transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const selectInsumo = document.getElementById('r-select-insumo');
+      selectInsumo.innerHTML = maestroList.map((m) =>
+        `<option value="${escapeHtml(m.insumoEstandarizado)}" data-unit="${m.unidadBase}">${escapeHtml(m.insumoEstandarizado)} (${m.unidadBase})</option>`
+      ).join('');
+      updateRecetaModoUnidadHint();
+
+      document.getElementById('resumen-plato-nombre').textContent = plato.nombre;
+      document.getElementById('res-subtotal').textContent = fmtSoles(metrics.subtotalInsumos);
+      document.getElementById('input-factor-q').value = plato.factorQ;
+      document.getElementById('res-costo-total').textContent = fmtSoles(metrics.costoReceta);
+      document.getElementById('input-precio-carta').value = Number(plato.precioCarta).toFixed(2);
+      document.getElementById('res-precio-neto').textContent = fmtSoles(metrics.precioVentaNeto);
+      document.getElementById('res-margen-soles').textContent = fmtSoles(metrics.margenSalonSoles);
+
+      const fcPctEl = document.getElementById('res-food-cost-pct');
+      const fcBadgeEl = document.getElementById('resumen-foodcost-badge');
+      const costTypeLabel = document.getElementById('res-cost-type-label');
+      const costTargetHint = document.getElementById('res-cost-target-hint');
+      const valPct = metrics.costPctSalon;
+
+      costTypeLabel.textContent = isBarra ? 'Pour Cost % (Barra)' : 'Food Cost % (Cocina)';
+      costTargetHint.textContent = isBarra
+        ? 'Verde ≤18% | Ámbar 18–24% | Rojo >24%'
+        : 'Verde ≤32% | Ámbar 32–38% | Rojo >38%';
+
+      fcPctEl.textContent = fmtPct(valPct);
+      fcBadgeEl.textContent = `${fmtPct(valPct)} ${isBarra ? 'PC' : 'FC'}`;
+
+      const greenLimit = isBarra ? 18 : 32;
+      const amberLimit = isBarra ? 24 : 38;
+
+      fcPctEl.className = 'font-mono text-sm font-extrabold px-2.5 py-0.5 rounded-md tabular-nums ';
+      fcBadgeEl.className = 'px-2.5 py-1 rounded-lg text-xs font-mono font-extrabold border shrink-0 ';
+
+      if (valPct <= greenLimit) {
+        fcPctEl.className += 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+        fcBadgeEl.className += 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
+      } else if (valPct <= amberLimit) {
+        fcPctEl.className += 'bg-amber-100 text-amber-800 border border-amber-300';
+        fcBadgeEl.className += 'bg-amber-500/20 text-amber-300 border-amber-400/40';
+      } else {
+        fcPctEl.className += 'bg-rose-100 text-rose-800 border border-rose-300';
+        fcBadgeEl.className += 'bg-rose-500/20 text-rose-300 border-rose-400/40';
+      }
+    }
+
+    function updateRecetaModoUnidadHint() {
+      const sel = document.getElementById('r-select-insumo');
+      const opt = sel.options[sel.selectedIndex];
+      const unit = opt ? opt.getAttribute('data-unit') : 'g';
+      const hint = document.getElementById('r-unidad-hint');
+      if (hint) hint.textContent = unit;
+    }
+
+    // --- Pestaña 4: 04_Ingenieria_Menu ---
+    function renderIngenieria(maestroMap) {
+      const rows = state.platos.map((p) => {
+        const m = calcPlatoMetrics(p, maestroMap);
+        const unidades = parseInt(p.unidadesVendidas, 10) || 0;
+        const margenTotalSalon = unidades * m.margenSalonSoles;
+        return { ...m, unidades, margenTotalSalon };
+      });
+
+      const totalUnidades = rows.reduce((acc, r) => acc + r.unidades, 0);
+      const totalMargenSalon = rows.reduce((acc, r) => acc + r.margenTotalSalon, 0);
+
+      const avgMixPct = rows.length > 0 ? 100 / rows.length : 0;
+      const avgMargenUnit = totalUnidades > 0 ? totalMargenSalon / totalUnidades : 0;
+
+      document.getElementById('bcg-avg-mix').textContent = fmtPct(avgMixPct);
+      document.getElementById('bcg-avg-margin').textContent = fmtSoles(avgMargenUnit);
+
+      // Tabla A: Matriz BCG
+      document.getElementById('tbody-bcg').innerHTML = rows.map((r) => {
+        const mixPct = totalUnidades > 0 ? (r.unidades / totalUnidades) * 100 : 0;
+        const highPop = mixPct >= avgMixPct;
+        const highMargin = r.margenSalonSoles >= avgMargenUnit;
+
+        let bcgLabel = '';
+        let bcgClass = '';
+        let accion = '';
+
+        if (highPop && highMargin) {
+          bcgLabel = '⭐ Estrella';
+          bcgClass = 'bg-emerald-100 text-emerald-900 border-emerald-300';
+          accion = 'Proteger calidad y dar máxima visibilidad en carta.';
+        } else if (highPop && !highMargin) {
+          bcgLabel = '🐎 Caballo de Batalla';
+          bcgClass = 'bg-amber-100 text-amber-900 border-amber-300';
+          accion = 'Maridar con bebidas de alto margen o ajustar guarnición.';
+        } else if (!highPop && highMargin) {
+          bcgLabel = '🧩 Rompecabezas';
+          bcgClass = 'bg-sky-100 text-sky-900 border-sky-300';
+          accion = 'Impulsar mediante venta sugestiva de mozos y fotos.';
+        } else {
+          bcgLabel = '🐕 Perro';
+          bcgClass = 'bg-rose-100 text-rose-900 border-rose-300';
+          accion = 'Evaluar retiro de carta o reformulación de insumos.';
+        }
+
+        return `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(r.nombre)}</td>
+            <td class="py-2 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(r.categoria)}</td>
+            <td class="py-1.5 px-3 text-right bg-amber-50/40 whitespace-nowrap">
+              <input type="number" step="1" min="0" data-bcg-unidades="${r.id}" value="${r.unidades}" class="cell-input text-right font-mono font-bold text-slate-900 w-20 tabular-nums" />
+            </td>
+            <td class="py-2 px-3 text-right font-mono text-slate-600 tabular-nums whitespace-nowrap">${fmtPct(mixPct)}</td>
+            <td class="py-2 px-3 text-right font-mono font-semibold text-slate-800 tabular-nums whitespace-nowrap">${fmtSoles(r.margenSalonSoles)}</td>
+            <td class="py-2 px-3 text-right font-mono font-bold text-emerald-900 bg-emerald-50/60 tabular-nums whitespace-nowrap">${fmtSoles(r.margenTotalSalon)}</td>
+            <td class="py-2 px-3 text-center whitespace-nowrap">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${bcgClass}">${bcgLabel}</span>
+            </td>
+            <td class="py-2 px-3 text-xs text-slate-600 min-w-[230px]">${accion}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('tfoot-bcg').innerHTML = `
+        <tr>
+          <td colspan="2" class="py-2.5 px-3 text-right uppercase tracking-wider text-[11px] text-slate-600">Totales Mensuales Carta:</td>
+          <td class="py-2.5 px-3 text-right font-mono tabular-nums">${totalUnidades.toLocaleString('es-PE')}</td>
+          <td class="py-2.5 px-3 text-right font-mono tabular-nums">100.0%</td>
+          <td class="py-2.5 px-3 text-right font-mono text-slate-600 tabular-nums">${fmtSoles(avgMargenUnit)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-emerald-950 bg-emerald-100/70 tabular-nums">${fmtSoles(totalMargenSalon)}</td>
+          <td colspan="2"></td>
+        </tr>
+      `;
+
+      // Tabla B: Comparativa Salón vs. Apps Delivery
+      document.getElementById('tbody-delivery').innerHTML = rows.map((r) => {
+        const isAlert = r.margenAppPct < 15;
+        const appCellStyle = isAlert
+          ? 'bg-rose-100/90 text-rose-900 font-extrabold border-l-2 border-rose-500'
+          : 'bg-emerald-50/40 text-slate-800 font-bold';
+
+        return `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(r.nombre)}</td>
+            <td class="py-2 px-3 text-right font-mono text-slate-700 tabular-nums whitespace-nowrap">${fmtSoles(r.precioCarta)}</td>
+            <td class="py-2 px-3 text-right font-mono text-slate-600 tabular-nums whitespace-nowrap">${fmtSoles(r.costoReceta)}</td>
+            <td class="py-2 px-3 text-right font-mono font-bold text-emerald-900 bg-emerald-50/60 tabular-nums whitespace-nowrap">
+              ${fmtSoles(r.margenSalonSoles)} <span class="text-[11px] font-semibold text-emerald-700">(${fmtPct(r.margenSalonPct)})</span>
+            </td>
+            <td class="py-2 px-3 text-right font-mono text-amber-900 bg-amber-50/40 tabular-nums whitespace-nowrap">
+              -${fmtSoles(r.costoCanalApp)}
+            </td>
+            <td class="py-2 px-3 text-right font-mono tabular-nums whitespace-nowrap ${appCellStyle}">
+              ${fmtSoles(r.margenAppSoles)} <span class="text-[11px]">(${fmtPct(r.margenAppPct)})</span>
+              ${isAlert ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-600 text-white uppercase">Alerta &lt;15%</span>' : ''}
+            </td>
+            <td class="py-2 px-3 text-center whitespace-nowrap">
+              ${isAlert
+                ? '<span class="text-[11px] font-bold text-rose-700">Subir precio en App o llevar a WhatsApp</span>'
+                : '<span class="text-[11px] font-semibold text-emerald-700">Rentable en Delivery</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- Pestaña 5: 05_Control_Fugas_Kardex ---
+    function renderKardex(kardexData) {
+      const tbody = document.getElementById('tbody-kardex');
+      let sumFuga = 0;
+
+      tbody.innerHTML = kardexData.map((k) => {
+        sumFuga += k.fugaSoles;
+
+        let badgeClass = 'bg-emerald-100 text-emerald-900 border-emerald-300';
+        let rowBg = '';
+        if (k.estado === 'Fuga Crítica') {
+          badgeClass = 'bg-rose-100 text-rose-900 border-rose-300';
+          rowBg = 'bg-rose-50/40';
+        } else if (k.estado === 'Desviación Moderada') {
+          badgeClass = 'bg-amber-100 text-amber-900 border-amber-300';
+        }
+
+        const sign = k.desviacionCant > 0 ? '+' : '';
+
+        return `
+          <tr class="hover:bg-slate-50 transition-colors ${rowBg}">
+            <td class="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(k.insumo)}</td>
+            <td class="py-2 px-3 text-center font-mono text-slate-500 whitespace-nowrap">${k.unidad}</td>
+            <td class="py-1.5 px-2 text-right bg-amber-50/30 whitespace-nowrap">
+              <input type="number" step="0.1" min="0" data-kardex-insumo="${escapeHtml(k.insumo)}" data-kardex-field="inicial" value="${k.invInicial.toFixed(2)}" class="cell-input text-right font-mono font-semibold text-slate-800 w-20 tabular-nums" />
+            </td>
+            <td class="py-2 px-3 text-right font-mono text-slate-700 tabular-nums whitespace-nowrap">${k.comprasMes.toFixed(2)}</td>
+            <td class="py-1.5 px-2 text-right bg-amber-50/30 whitespace-nowrap">
+              <input type="number" step="0.1" min="0" data-kardex-insumo="${escapeHtml(k.insumo)}" data-kardex-field="final" value="${k.invFinal.toFixed(2)}" class="cell-input text-right font-mono font-semibold text-slate-800 w-20 tabular-nums" />
+            </td>
+            <td class="py-2 px-3 text-right font-mono font-bold text-slate-900 tabular-nums whitespace-nowrap">${k.consumoReal.toFixed(2)}</td>
+            <td class="py-2 px-3 text-right font-mono font-semibold text-sky-900 bg-sky-50/50 tabular-nums whitespace-nowrap">${k.consumoBrutoTeorico.toFixed(2)}</td>
+            <td class="py-2 px-3 text-right font-mono font-bold tabular-nums whitespace-nowrap ${k.desviacionPct > 5 ? 'text-rose-700' : (k.desviacionPct > 2 ? 'text-amber-700' : 'text-emerald-700')}">
+              ${sign}${k.desviacionCant.toFixed(2)} <span class="text-[11px]">(${sign}${k.desviacionPct.toFixed(1)}%)</span>
+            </td>
+            <td class="py-2 px-3 text-right font-mono font-extrabold tabular-nums whitespace-nowrap ${k.fugaSoles > 0 ? 'text-rose-900 bg-rose-100/70' : 'text-slate-400'}">
+              ${fmtSoles(k.fugaSoles)}
+            </td>
+            <td class="py-2 px-3 text-center whitespace-nowrap">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">${k.estado}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('tfoot-kardex').innerHTML = `
+        <tr>
+          <td colspan="8" class="py-2.5 px-3 text-right uppercase tracking-wider text-[11px] text-slate-600">Total Fuga Valorizada en Soles (Periodo):</td>
+          <td class="py-2.5 px-3 text-right font-mono text-sm font-extrabold text-rose-900 bg-rose-100 tabular-nums">${fmtSoles(sumFuga)}</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    // --- Pestaña 6: 06_Sommelier_Barra ---
+    function renderSommelier(maestroMap) {
+      const platosCocina = state.platos.filter((p) => p.categoria === 'Cocina (Platos)');
+      const bebidasSinAlcohol = state.platos.filter((p) => p.categoria === 'Barra Sin Alcohol (Mocktails/Autor)');
+      const bebidasConAlcohol = state.platos.filter((p) => p.categoria === 'Barra Con Alcohol (Coctelería/Vinos)');
+
+      const listPlatos = platosCocina.length > 0 ? platosCocina : state.platos;
+      const listMocktails = bebidasSinAlcohol.length > 0 ? bebidasSinAlcohol : state.platos;
+      const listAlcohol = bebidasConAlcohol.length > 0 ? bebidasConAlcohol : state.platos;
+
+      if (!listPlatos.some((p) => p.id === state.sommelierPlatoId) && listPlatos.length > 0) state.sommelierPlatoId = listPlatos[0].id;
+      if (!listMocktails.some((p) => p.id === state.sommelierMocktailId) && listMocktails.length > 0) state.sommelierMocktailId = listMocktails[0].id;
+      if (!listAlcohol.some((p) => p.id === state.sommelierAlcoholId) && listAlcohol.length > 0) state.sommelierAlcoholId = listAlcohol[0].id;
+
+      document.getElementById('som-select-plato').innerHTML = listPlatos.map((p) =>
+        `<option value="${p.id}" ${p.id === state.sommelierPlatoId ? 'selected' : ''}>${escapeHtml(p.nombre)} (${fmtSoles(p.precioCarta)})</option>`
+      ).join('');
+      document.getElementById('som-select-mocktail').innerHTML = listMocktails.map((p) =>
+        `<option value="${p.id}" ${p.id === state.sommelierMocktailId ? 'selected' : ''}>${escapeHtml(p.nombre)} (${fmtSoles(p.precioCarta)})</option>`
+      ).join('');
+      document.getElementById('som-select-alcohol').innerHTML = listAlcohol.map((p) =>
+        `<option value="${p.id}" ${p.id === state.sommelierAlcoholId ? 'selected' : ''}>${escapeHtml(p.nombre)} (${fmtSoles(p.precioCarta)})</option>`
+      ).join('');
+
+      const platoObj = listPlatos.find((p) => p.id === state.sommelierPlatoId);
+      const mocktailObj = listMocktails.find((p) => p.id === state.sommelierMocktailId);
+      const alcoholObj = listAlcohol.find((p) => p.id === state.sommelierAlcoholId);
+      if (!platoObj) return;
+
+      const mP = calcPlatoMetrics(platoObj, maestroMap);
+      const mM = mocktailObj ? calcPlatoMetrics(mocktailObj, maestroMap) : null;
+      const mA = alcoholObj ? calcPlatoMetrics(alcoholObj, maestroMap) : null;
+
+      function buildCard(letter, title, headerStyle, borderStyle, items) {
+        const ticketTotal = items.reduce((acc, it) => acc + (parseFloat(it.precioCarta) || 0), 0);
+        const ventaNeta = items.reduce((acc, it) => acc + it.precioVentaNeto, 0);
+        const costoComb = items.reduce((acc, it) => acc + it.costoReceta, 0);
+        const costPct = ventaNeta > 0 ? (costoComb / ventaNeta) * 100 : 0;
+        const utilidadTotal = ventaNeta - costoComb;
+        const gananciaExtra = utilidadTotal - mP.margenSalonSoles;
+
+        return `
+          <div class="bg-white rounded-xl border-2 ${borderStyle} shadow-sm overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="${headerStyle} px-4 py-3 flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider">(${letter}) ${title}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 border border-white/25">${letter === 'A' ? 'Base' : '+' + fmtSoles(gananciaExtra)}</span>
+              </div>
+              <div class="p-4 space-y-2.5 text-xs">
+                <div class="font-bold text-slate-900 text-sm pb-2 border-b border-slate-100">${items.map((i) => escapeHtml(i.nombre)).join(' + ')}</div>
+                <div class="flex justify-between py-1">
+                  <span class="text-slate-500">Ticket Total Carta (con IGV)</span>
+                  <span class="font-mono font-bold text-slate-900 tabular-nums">${fmtSoles(ticketTotal)}</span>
+                </div>
+                <div class="flex justify-between py-1">
+                  <span class="text-slate-500">Costo Combinado Insumos</span>
+                  <span class="font-mono font-semibold text-slate-700 tabular-nums">${fmtSoles(costoComb)}</span>
+                </div>
+                <div class="flex justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <span class="font-bold text-slate-700">Food / Pour Cost Consolidado %</span>
+                  <span class="font-mono font-extrabold ${costPct <= 28 ? 'text-emerald-700' : (costPct <= 34 ? 'text-amber-700' : 'text-rose-700')} tabular-nums">${fmtPct(costPct)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="px-4 pb-4">
+              <div class="p-3 rounded-xl ${letter === 'A' ? 'bg-slate-100 border border-slate-200' : 'bg-emerald-50 border border-emerald-200'} flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider ${letter === 'A' ? 'text-slate-600' : 'text-emerald-950'} block">Utilidad Bruta Total</span>
+                  <span class="text-[11px] font-bold ${letter === 'A' ? 'text-slate-500' : 'text-emerald-700'}">
+                    ${letter === 'A' ? 'Sin venta cruzada' : `Ganancia Extra Mesa: +${fmtSoles(gananciaExtra)}`}
+                  </span>
+                </div>
+                <span class="font-mono text-lg font-extrabold text-slate-900 tabular-nums">${fmtSoles(utilidadTotal)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const cardsHtml = [
+        buildCard('A', 'Solo Plato', 'bg-slate-800 text-white', 'border-slate-200', [mP]),
+        ...(mM ? [buildCard('B', 'Plato + Bebida Sin Alcohol', 'bg-teal-900 text-white', 'border-teal-300', [mP, mM])] : []),
+        ...(mA ? [buildCard('C', 'Plato + Bebida Con Alcohol', 'bg-purple-950 text-white', 'border-purple-300', [mP, mA])] : [])
+      ].join('');
+
+      document.getElementById('sommelier-cards-grid').innerHTML = cardsHtml;
+
+      const pName = platoObj.nombre.toLowerCase();
+      let nota = `El maridaje de ${platoObj.nombre} equilibra su intensidad de sabor mediante acidez vibrante y frescura aromática, elevando el margen consolidado de la mesa sin alterar el precio del plato.`;
+      if (pName.includes('ceviche') || pName.includes('bonito')) {
+        nota = `El ${platoObj.nombre} presenta acidez cítrica marcada y picor de ají limo. ${mocktailObj ? mocktailObj.nombre : ''} refresca con notas herbales y frutales sin saturar el paladar, mientras que ${alcoholObj ? alcoholObj.nombre : ''} limpia el picante con burbuja fina y notas de kion.`;
+      } else if (pName.includes('lomo') || pName.includes('pato')) {
+        nota = `El ${platoObj.nombre} concentra notas ahumadas/aderezadas y untuosidad proteica. ${alcoholObj ? alcoholObj.nombre : ''} aporta estructura tánica o frescura cítrica que corta la grasa en boca, mientras que ${mocktailObj ? mocktailObj.nombre : ''} equilibra la salinidad con acidez natural.`;
+      }
+      document.getElementById('som-nota-tecnica').textContent = nota;
+
+      document.getElementById('som-guion-texto').textContent =
+        `"Excelente elección con su ${platoObj.nombre}. Para acompañarlo, hoy le recomiendo nuestra ${alcoholObj ? alcoholObj.nombre : ''} (${alcoholObj ? fmtSoles(alcoholObj.precioCarta) : ''}) que equilibra perfecto sus sabores, o si prefiere una opción sin alcohol artesanal, nuestro ${mocktailObj ? mocktailObj.nombre : ''} (${mocktailObj ? fmtSoles(mocktailObj.precioCarta) : ''}). ¿Con cuál le gustaría empezar?"`;
+    }
+
+    // =========================================================================
+    // EVENTOS DE NAVEGACIÓN Y EDICIÓN EN LÍNEA
+    // =========================================================================
+    function setupNavigation() {
+      const btns = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.tab-panel');
+
+      function activate(tabId) {
+        state.activeTab = tabId;
+        btns.forEach((b) => {
+          const active = b.getAttribute('data-tab') === tabId;
+          b.classList.toggle('bg-slate-100', active);
+          b.classList.toggle('text-slate-900', active);
+          b.classList.toggle('border-slate-700', active);
+          b.classList.toggle('bg-slate-900/50', !active);
+          b.classList.toggle('text-slate-300', !active);
+          b.classList.toggle('border-transparent', !active);
+        });
+        panels.forEach((p) => p.classList.toggle('hidden', p.id !== tabId));
+        saveState();
+      }
+
+      btns.forEach((b) => b.addEventListener('click', () => activate(b.getAttribute('data-tab'))));
+      activate(state.activeTab || 'tab-compras');
+    }
+
+    function setupGlobalControls() {
+      document.getElementById('igv-selector').addEventListener('change', (e) => {
+        state.igvVentasRate = parseFloat(e.target.value);
+        renderAll();
+        showToast(`Régimen SUNAT actualizado a IGV ${(state.igvVentasRate * 100).toFixed(1)}%.`);
+      });
+
+      document.getElementById('input-planilla-mes').addEventListener('change', (e) => {
+        state.planillaMensualSoles = Math.max(0, parseFloat(e.target.value) || 0);
+        renderAll();
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportActiveTabCSV);
+
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        openConfirmModal(
+          'Restaurar Datos Demo',
+          'Se restablecerán las compras peruanas, mermas, recetas, inventarios Kardex y maridajes de muestra. ¿Continuar?',
+          () => {
+            state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            saveState();
+            setupNavigation();
+            renderAll();
+            showToast('Datos demo restaurados correctamente.');
+          }
+        );
+      });
+    }
+
+    function setupComprasEvents() {
+      document.getElementById('c-fecha').valueAsDate = new Date();
+
+      document.getElementById('filter-compras-input').addEventListener('input', (e) => {
+        state.filterCompras = e.target.value;
+        renderCompras();
+      });
+
+      document.getElementById('form-add-compra').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nueva = {
+          id: Date.now(),
+          fecha: document.getElementById('c-fecha').value,
+          proveedor: document.getElementById('c-proveedor').value.trim(),
+          comprobante: document.getElementById('c-comprobante').value,
+          insumoEstandarizado: document.getElementById('c-estandar').value.trim(),
+          cantidadBruta: parseFloat(document.getElementById('c-cantidad').value) || 1,
+          unidad: document.getElementById('c-unidad').value,
+          precioTotal: parseFloat(document.getElementById('c-precio').value) || 0
+        };
+        state.compras.push(nueva);
+        e.target.reset();
+        document.getElementById('c-fecha').valueAsDate = new Date();
+        renderAll();
+        showToast(`Compra "${nueva.insumoEstandarizado}" agregada.`);
+      });
+
+      const tbody = document.getElementById('tbody-compras');
+      tbody.addEventListener('change', (e) => {
+        const input = e.target.closest('[data-field]');
+        if (!input) return;
+        const id = Number(input.closest('tr').getAttribute('data-compra-id'));
+        const field = input.getAttribute('data-field');
+        const item = state.compras.find((c) => c.id === id);
+        if (!item) return;
+
+        if (field === 'cantidadBruta' || field === 'precioTotal') {
+          item[field] = Math.max(0.001, parseFloat(input.value) || 0);
+        } else {
+          item[field] = input.value.trim();
+        }
+        renderAll();
+      });
+
+      tbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delete-compra]');
+        if (!btn) return;
+        const id = Number(btn.getAttribute('data-delete-compra'));
+        state.compras = state.compras.filter((c) => c.id !== id);
+        renderAll();
+        showToast('Registro eliminado.');
+      });
+
+      // Modal TSV
+      const modalTsv = document.getElementById('modal-tsv');
+      const tsvTextarea = document.getElementById('tsv-textarea');
+      document.getElementById('btn-open-tsv-modal').addEventListener('click', () => {
+        modalTsv.classList.remove('hidden');
+        tsvTextarea.focus();
+      });
+      document.getElementById('btn-close-tsv').addEventListener('click', () => modalTsv.classList.add('hidden'));
+      document.getElementById('btn-cancel-tsv').addEventListener('click', () => modalTsv.classList.add('hidden'));
+
+      document.getElementById('btn-fill-tsv-sample').addEventListener('click', () => {
+        tsvTextarea.value =
+          "29/11/2026\tTerminal Pesquero VMT\tInformal\tFilete de bonito\t12\tkg\t216.00\n" +
+          "29/11/2026\tBodega & Viñedos Ica SAC\tFactura_ISC\tPisco Acholado 750ml\t12\tlt\t696.00";
+      });
+
+      document.getElementById('btn-import-tsv').addEventListener('click', () => {
+        const raw = tsvTextarea.value.trim();
+        if (!raw) {
+          showToast('Pega al menos una fila TSV.', 'error');
+          return;
+        }
+        const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        let imported = 0;
+
+        lines.forEach((line, idx) => {
+          const cols = line.split('\t').map((c) => c.trim());
+          if (idx === 0 && cols[0].toLowerCase().includes('fecha')) return;
+          if (cols.length < 7) return;
+
+          let fechaIso = cols[0];
+          const dmy = cols[0].match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+          if (dmy) fechaIso = `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+
+          const docRaw = (cols[2] || '').toLowerCase();
+          let comprobante = 'Informal';
+          if (docRaw.includes('isc')) comprobante = 'Factura_ISC';
+          else if (docRaw.includes('fact') || docRaw === 'sí' || docRaw === 'si') comprobante = 'Factura';
+
+          const unitRaw = (cols[5] || 'kg').toLowerCase();
+          const unidad = ['kg', 'lt', 'und'].includes(unitRaw) ? unitRaw : 'kg';
+
+          state.compras.push({
+            id: Date.now() + idx,
+            fecha: fechaIso,
+            proveedor: cols[1] || 'Proveedor IA',
+            comprobante,
+            insumoEstandarizado: cols[3] || 'Insumo IA',
+            cantidadBruta: parseFloat(cols[4].replace(',', '.')) || 1,
+            unidad,
+            precioTotal: parseFloat(cols[6].replace(/[^\d.,]/g, '').replace(',', '.')) || 0
+          });
+          imported++;
+        });
+
+        if (imported > 0) {
+          tsvTextarea.value = '';
+          modalTsv.classList.add('hidden');
+          renderAll();
+          showToast(`Se importaron ${imported} filas TSV.`);
+        } else {
+          showToast('Verifica que existan 7 columnas separadas por tabulación.', 'error');
+        }
+      });
+    }
+
+    function setupMaestroEvents() {
+      document.getElementById('tbody-maestro').addEventListener('change', (e) => {
+        const input = e.target.closest('[data-merma-insumo]');
+        if (!input) return;
+        const insumo = input.getAttribute('data-merma-insumo');
+        state.mermasConfig[insumo] = Math.min(Math.max(parseFloat(input.value) || 0, 0), 90);
+        renderAll();
+      });
+    }
+
+    function setupRecetasEvents() {
+      document.getElementById('filter-area-receta').addEventListener('change', (e) => {
+        state.filterAreaReceta = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('select-plato-activo').addEventListener('change', (e) => {
+        state.selectedPlatoId = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('r-select-insumo').addEventListener('change', updateRecetaModoUnidadHint);
+
+      document.getElementById('form-add-ingrediente-receta').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const plato = state.platos.find((p) => p.id === state.selectedPlatoId);
+        if (!plato) return;
+
+        const insumo = document.getElementById('r-select-insumo').value;
+        const modo = document.getElementById('r-modo-unidad').value;
+        const rawVal = parseFloat(document.getElementById('r-peso-neto').value) || 0;
+        if (!insumo || rawVal <= 0) return;
+
+        const pesoNeto = modo === 'oz' ? Number((rawVal * ML_PER_OZ).toFixed(2)) : rawVal;
+        const existing = plato.ingredientes.find((i) => i.insumo === insumo);
+        if (existing) existing.pesoNeto += pesoNeto;
+        else plato.ingredientes.push({ insumo, pesoNeto });
+
+        document.getElementById('r-peso-neto').value = '';
+        renderAll();
+      });
+
+      const tbody = document.getElementById('tbody-receta-items');
+      tbody.addEventListener('change', (e) => {
+        const input = e.target.closest('[data-ing-index]');
+        if (!input) return;
+        const plato = state.platos.find((p) => p.id === state.selectedPlatoId);
+        const idx = Number(input.getAttribute('data-ing-index'));
+        if (plato && plato.ingredientes[idx]) {
+          plato.ingredientes[idx].pesoNeto = Math.max(0.1, parseFloat(input.value) || 0);
+          renderAll();
+        }
+      });
+
+      tbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-ing]');
+        if (!btn) return;
+        const plato = state.platos.find((p) => p.id === state.selectedPlatoId);
+        const idx = Number(btn.getAttribute('data-remove-ing'));
+        if (plato) {
+          plato.ingredientes.splice(idx, 1);
+          renderAll();
+        }
+      });
+
+      document.getElementById('input-factor-q').addEventListener('change', (e) => {
+        const plato = state.platos.find((p) => p.id === state.selectedPlatoId);
+        if (plato) {
+          plato.factorQ = Math.min(Math.max(parseFloat(e.target.value) || 0, 0), 50);
+          renderAll();
+        }
+      });
+
+      document.getElementById('input-precio-carta').addEventListener('change', (e) => {
+        const plato = state.platos.find((p) => p.id === state.selectedPlatoId);
+        if (plato) {
+          plato.precioCarta = Math.max(1, parseFloat(e.target.value) || 1);
+          renderAll();
+        }
+      });
+
+      // Modal Nueva Receta
+      const modalNew = document.getElementById('modal-new-plato');
+      document.getElementById('btn-open-new-plato').addEventListener('click', () => {
+        modalNew.classList.remove('hidden');
+        document.getElementById('np-nombre').focus();
+      });
+      document.getElementById('btn-close-new-plato').addEventListener('click', () => modalNew.classList.add('hidden'));
+      document.getElementById('btn-cancel-new-plato').addEventListener('click', () => modalNew.classList.add('hidden'));
+
+      document.getElementById('form-new-plato').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nombre = document.getElementById('np-nombre').value.trim();
+        const categoria = document.getElementById('np-categoria').value;
+        const precioCarta = parseFloat(document.getElementById('np-precio').value) || 25;
+        const unidadesVendidas = parseInt(document.getElementById('np-unidades').value, 10) || 0;
+        const prefix = isBarraCat(categoria) ? 'BEB' : 'PLT';
+        const newId = `${prefix}-${String(state.platos.length + 1).padStart(2, '0')}`;
+
+        state.platos.push({
+          id: newId,
+          nombre,
+          categoria,
+          factorQ: 4,
+          precioCarta,
+          unidadesVendidas,
+          ingredientes: []
+        });
+
+        state.filterAreaReceta = 'ALL';
+        state.selectedPlatoId = newId;
+        e.target.reset();
+        modalNew.classList.add('hidden');
+        renderAll();
+        showToast(`Receta "${nombre}" creada.`);
+      });
+
+      document.getElementById('btn-delete-plato').addEventListener('click', () => {
+        if (state.platos.length <= 1) {
+          showToast('Debe existir al menos una receta activa.', 'error');
+          return;
+        }
+        const plato = state.platos.find((p) => p.id === state.selectedPlatoId);
+        if (!plato) return;
+        openConfirmModal('Eliminar Receta', `¿Deseas eliminar "${plato.nombre}"?`, () => {
+          state.platos = state.platos.filter((p) => p.id !== plato.id);
+          state.selectedPlatoId = state.platos[0].id;
+          renderAll();
+          showToast('Receta eliminada.');
+        });
+      });
+    }
+
+    function setupIngenieriaAndKardexEvents() {
+      document.getElementById('input-empaque-delivery').addEventListener('change', (e) => {
+        state.empaqueDeliverySoles = Math.max(0, parseFloat(e.target.value) || 0);
+        renderAll();
+      });
+
+      document.getElementById('tbody-bcg').addEventListener('change', (e) => {
+        const input = e.target.closest('[data-bcg-unidades]');
+        if (!input) return;
+        const id = input.getAttribute('data-bcg-unidades');
+        const plato = state.platos.find((p) => p.id === id);
+        if (plato) {
+          plato.unidadesVendidas = Math.max(0, parseInt(input.value, 10) || 0);
+          renderAll();
+        }
+      });
+
+      document.getElementById('tbody-kardex').addEventListener('change', (e) => {
+        const input = e.target.closest('[data-kardex-insumo]');
+        if (!input) return;
+        const insumo = input.getAttribute('data-kardex-insumo');
+        const field = input.getAttribute('data-kardex-field');
+        if (!state.inventariosConfig[insumo]) {
+          state.inventariosConfig[insumo] = { inicial: 0, final: 0 };
+        }
+        state.inventariosConfig[insumo][field] = Math.max(0, parseFloat(input.value) || 0);
+        renderAll();
+      });
+    }
+
+    function setupSommelierEvents() {
+      document.getElementById('som-select-plato').addEventListener('change', (e) => {
+        state.sommelierPlatoId = e.target.value;
+        renderAll();
+      });
+      document.getElementById('som-select-mocktail').addEventListener('change', (e) => {
+        state.sommelierMocktailId = e.target.value;
+        renderAll();
+      });
+      document.getElementById('som-select-alcohol').addEventListener('change', (e) => {
+        state.sommelierAlcoholId = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('btn-copy-guion').addEventListener('click', () => {
+        const text = document.getElementById('som-guion-texto').textContent.trim();
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Guion de venta sugestiva copiado.');
+      });
+    }
+
+    // =========================================================================
+    // EXPORTAR CSV DE PESTAÑA ACTIVA
+    // =========================================================================
+    function exportActiveTabCSV() {
+      const maestroList = buildMaestroInsumos();
+      const maestroMap = new Map(maestroList.map((m) => [m.insumoEstandarizado, m]));
+      let csv = '';
+      let fileName = 'gastrocostos_360.csv';
+
+      if (state.activeTab === 'tab-compras') {
+        fileName = '01_Compras_Raw_SUNAT.csv';
+        const headers = ['Fecha', 'Proveedor', 'Tipo_Doc', 'Insumo_Estandarizado', 'Cantidad_Bruta', 'Unidad', 'Total_Pagado_S', 'IGV_Credito_S', 'Costo_Neto_Real_S'];
+        const rows = state.compras.map((c) => {
+          const acc = calcCompraAccounting(c);
+          return [c.fecha, c.proveedor, c.comprobante, c.insumoEstandarizado, c.cantidadBruta, c.unidad, acc.totalPagado.toFixed(2), acc.igvCreditoFiscal.toFixed(2), acc.costoNetoReal.toFixed(2)];
+        });
+        csv = toCSV(headers, rows);
+      } else if (state.activeTab === 'tab-maestro') {
+        fileName = '02_Maestro_Insumos.csv';
+        const headers = ['Codigo', 'Insumo', 'Unidad_Base', 'Costo_Neto_Base', 'Merma_%', 'Rendimiento_%', 'Costo_Real_Utilizable'];
+        const rows = maestroList.map((m) => [m.codigo, m.insumoEstandarizado, m.unidadBase, m.ultimoCostoBaseNeto.toFixed(4), m.mermaPct, m.rendimientoPct, m.costoRealUtilizable.toFixed(4)]);
+        csv = toCSV(headers, rows);
+      } else if (state.activeTab === 'tab-recetas') {
+        fileName = '03_Recetas_Estandar.csv';
+        const headers = ['ID', 'Producto', 'Area', 'Insumo', 'Unidad', 'Cantidad_Neta', 'Onzas', 'Costo_Ingrediente_S', 'Costo_Receta_S', 'Precio_Carta_S', 'Cost_%', 'Margen_Salon_S'];
+        const rows = [];
+        state.platos.forEach((p) => {
+          const m = calcPlatoMetrics(p, maestroMap);
+          m.ingredientesCalculados.forEach((ing) => {
+            const oz = ing.unidadBase === 'ml' ? (ing.pesoNeto / ML_PER_OZ).toFixed(2) : '';
+            rows.push([p.id, p.nombre, p.categoria, ing.insumo, ing.unidadBase, ing.pesoNeto, oz, ing.costoIng.toFixed(2), m.costoReceta.toFixed(2), p.precioCarta.toFixed(2), m.costPctSalon.toFixed(1), m.margenSalonSoles.toFixed(2)]);
+          });
+        });
+        csv = toCSV(headers, rows);
+      } else if (state.activeTab === 'tab-ingenieria') {
+        fileName = '04_Ingenieria_Menu.csv';
+        const headers = ['Producto', 'Area', 'Unidades_Mes', 'Precio_Carta_S', 'Margen_Salon_S', 'Margen_Salon_%', 'Margen_App_S', 'Margen_App_%'];
+        const rows = state.platos.map((p) => {
+          const m = calcPlatoMetrics(p, maestroMap);
+          return [p.nombre, p.categoria, p.unidadesVendidas, p.precioCarta.toFixed(2), m.margenSalonSoles.toFixed(2), m.margenSalonPct.toFixed(1), m.margenAppSoles.toFixed(2), m.margenAppPct.toFixed(1)];
+        });
+        csv = toCSV(headers, rows);
+      } else if (state.activeTab === 'tab-kardex') {
+        fileName = '05_Control_Fugas_Kardex.csv';
+        const kardex = buildKardexData(maestroList);
+        const headers = ['Insumo', 'Unidad', 'Inv_Inicial', 'Compras', 'Inv_Final', 'Consumo_Real', 'Consumo_Teorico', 'Desviacion_Cant', 'Desviacion_%', 'Fuga_S', 'Estado'];
+        const rows = kardex.map((k) => [k.insumo, k.unidad, k.invInicial.toFixed(2), k.comprasMes.toFixed(2), k.invFinal.toFixed(2), k.consumoReal.toFixed(2), k.consumoBrutoTeorico.toFixed(2), k.desviacionCant.toFixed(2), k.desviacionPct.toFixed(1), k.fugaSoles.toFixed(2), k.estado]);
+        csv = toCSV(headers, rows);
+      } else {
+        fileName = '06_Sommelier_Maridaje.csv';
+        const pObj = state.platos.find((p) => p.id === state.sommelierPlatoId) || state.platos[0];
+        const mObj = state.platos.find((p) => p.id === state.sommelierMocktailId);
+        const aObj = state.platos.find((p) => p.id === state.sommelierAlcoholId);
+        const mP = calcPlatoMetrics(pObj, maestroMap);
+        const mM = mObj ? calcPlatoMetrics(mObj, maestroMap) : null;
+        const mA = aObj ? calcPlatoMetrics(aObj, maestroMap) : null;
+
+        const headers = ['Escenario', 'Combinacion', 'Ticket_Carta_S', 'Costo_Combinado_S', 'Cost_%', 'Utilidad_Bruta_S'];
+        const rows = [['A_Solo_Plato', mP.nombre, mP.precioCarta.toFixed(2), mP.costoReceta.toFixed(2), mP.costPctSalon.toFixed(1), mP.margenSalonSoles.toFixed(2)]];
+        if (mM) {
+          const vn = mP.precioVentaNeto + mM.precioVentaNeto;
+          const ct = mP.costoReceta + mM.costoReceta;
+          rows.push(['B_Plato_Sin_Alcohol', `${mP.nombre} + ${mM.nombre}`, (mP.precioCarta + mM.precioCarta).toFixed(2), ct.toFixed(2), ((ct / vn) * 100).toFixed(1), (vn - ct).toFixed(2)]);
+        }
+        if (mA) {
+          const vn = mP.precioVentaNeto + mA.precioVentaNeto;
+          const ct = mP.costoReceta + mA.costoReceta;
+          rows.push(['C_Plato_Con_Alcohol', `${mP.nombre} + ${mA.nombre}`, (mP.precioCarta + mA.precioCarta).toFixed(2), ct.toFixed(2), ((ct / vn) * 100).toFixed(1), (vn - ct).toFixed(2)]);
+        }
+        csv = toCSV(headers, rows);
+      }
+
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exportado: ${fileName}`);
+    }
+
+    function toCSV(headers, rows) {
+      const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+      return [headers.map(esc).join(','), ...rows.map((r) => r.map(esc).join(','))].join('\n');
+    }
+
+    // =========================================================================
+    // COMPONENTES AUXILIARES (TOAST Y MODAL DE CONFIRMACIÓN)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const isErr = type === 'error';
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all duration-300 ${
+        isErr ? 'bg-rose-950 text-rose-100 border-rose-700' : 'bg-slate-900 text-emerald-200 border-emerald-700'
+      }`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full ${isErr ? 'bg-rose-400' : 'bg-emerald-400'}"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function setupConfirmModal() {
+      const modal = document.getElementById('modal-confirm');
+      document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        confirmCallback = null;
+      });
+      document.getElementById('btn-confirm-accept').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        if (typeof confirmCallback === 'function') confirmCallback();
+        confirmCallback = null;
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupNavigation();
+      setupGlobalControls();
+      setupComprasEvents();
+      setupMaestroEvents();
+      setupRecetasEvents();
+      setupIngenieriaAndKardexEvents();
+      setupSommelierEvents();
+      setupConfirmModal();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
